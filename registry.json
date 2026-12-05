@@ -1,0 +1,32 @@
+{
+  "registryVersion": 1,
+  "name": "InUX Canvas 官方插件与技能商城",
+  "repo": "PooKiZhang/Canvas-Plugin",
+  "updatedAt": "2026-12-05T12:00:00Z",
+  "items": [
+    {
+      "id": "volcengine-ark",
+      "kind": "provider",
+      "name": "火山方舟",
+      "version": "1.0.0",
+      "author": "InUx 官方",
+      "icon": "doubao",
+      "description": "一站式接入火山方舟 Doubao Seed 对话、Seedream 图像与 Seedance 视频模型。只需填写 API Key，拉取后自动完成协议与能力适配。",
+      "capabilities": ["text", "image", "video"],
+      "path": "providers/volcengine-ark",
+      "manifestPath": "providers/volcengine-ark/provider-plugin.json",
+      "releaseNotes": "首版上线：内置 Doubao Seed 2.1/Evolving、Seedream 5.5/5.0/4.0、Seedance 2.5/2.0 共 19 个官方模型预设。"
+    },
+    {
+      "id": "storyboard-director",
+      "kind": "skill",
+      "name": "影视分镜导演助手",
+      "version": "1.0.0",
+      "author": "InUx 官方",
+      "category": "影视分镜",
+      "description": "根据故事梗概或脚本，自动拆解为结构化分镜表，并生成可直接用于画布生图与生视频的提示词。",
+      "path": "skills/storyboard-director",
+      "releaseNotes": "首版上线。"
+    }
+  ]
+}

@@ -1,0 +1,456 @@
+{
+  "schemaVersion": 1,
+  "kind": "provider",
+  "id": "volcengine-ark",
+  "name": "火山方舟",
+  "version": "1.0.0",
+  "author": "InUx 官方",
+  "icon": "doubao",
+  "description": "一站式接入火山方舟 Doubao Seed 对话、Seedream 图像与 Seedance 视频模型。只需填写 API Key，拉取后自动完成协议与能力适配。",
+  "defaultBaseUrl": "https://ark.cn-beijing.volces.com",
+  "regions": [
+    {
+      "id": "cn-beijing",
+      "label": "华北 2（北京）",
+      "baseUrl": "https://ark.cn-beijing.volces.com"
+    }
+  ],
+  "catalogProfile": "volcengine",
+  "protocol": "volcengine",
+  "auth": {
+    "type": "bearer",
+    "label": "火山方舟 API Key",
+    "placeholder": "粘贴火山方舟控制台的 API Key",
+    "helpUrl": "https://console.volcengine.com/ark/region:ark+cn-beijing/apiKey"
+  },
+  "capabilities": [
+    "text",
+    "image",
+    "video"
+  ],
+  "protocolProfileIds": {
+    "text": "volcengine-ark-chat",
+    "image": "volcengine-ark-seedream-v3",
+    "video": "volcengine-ark-seedance-2"
+  },
+  "routeRules": [
+    {
+      "match": [
+        "embedding",
+        "seed3d",
+        "hyper3d",
+        "hitem3d",
+        "seed-audio",
+        "rerank",
+        "asr",
+        "tts"
+      ],
+      "action": "skip"
+    },
+    {
+      "match": [
+        "seedream",
+        "t2i",
+        "i2i"
+      ],
+      "categories": [
+        "image"
+      ],
+      "capability": "image",
+      "protocolProfileId": "volcengine-ark-seedream-v3",
+      "icon": "doubao"
+    },
+    {
+      "match": [
+        "seedance",
+        "t2v",
+        "i2v"
+      ],
+      "categories": [
+        "video"
+      ],
+      "capability": "video",
+      "protocolProfileId": "volcengine-ark-seedance-2",
+      "icon": "doubao"
+    },
+    {
+      "match": [
+        "deepseek"
+      ],
+      "capability": "text",
+      "protocolProfileId": "volcengine-ark-chat",
+      "icon": "deepseek"
+    },
+    {
+      "match": [
+        "doubao",
+        "seed-2",
+        "seed-evolving",
+        "seed-1"
+      ],
+      "capability": "text",
+      "protocolProfileId": "volcengine-ark-chat",
+      "icon": "doubao"
+    },
+    {
+      "match": [
+        "kimi",
+        "glm",
+        "qwen",
+        "skylark"
+      ],
+      "categories": [
+        "chat",
+        "text",
+        "llm"
+      ],
+      "capability": "text",
+      "protocolProfileId": "volcengine-ark-chat",
+      "icon": "generic"
+    }
+  ],
+  "unsupportedNotices": [
+    "Seedream 图层拆分与富文本 OCR 需等待画布支持图层组后统一开放。",
+    "Seed-Audio 1.5 音频生成与 Seed3D 3D 生成将在后续版本扩展。"
+  ],
+  "presetModels": [
+    {
+      "upstreamModelId": "doubao-seed-evolving",
+      "displayName": "Doubao Seed Evolving",
+      "capability": "text",
+      "protocolProfileId": "volcengine-ark-chat",
+      "icon": "doubao",
+      "description": "火山方舟最新 Coding & Agent 模型，1024K 上下文，支持深度思考、多模态理解与工具调用。",
+      "recommended": true,
+      "presetHint": "doubao-seed-2-1-pro",
+      "textOverrides": {
+        "contextWindowTokens": 1048576,
+        "maxOutputTokens": 65536
+      },
+      "tags": [
+        {
+          "text": "推荐",
+          "color": "purple"
+        },
+        {
+          "text": "Agent",
+          "color": "blue"
+        }
+      ]
+    },
+    {
+      "upstreamModelId": "doubao-seed-2-1-pro-260915",
+      "displayName": "Doubao Seed 2.1 Pro",
+      "capability": "text",
+      "protocolProfileId": "volcengine-ark-chat",
+      "icon": "doubao",
+      "description": "旗舰全模态深度思考模型，1024K 上下文，支持文本/图片/视频/文档理解与工具调用。",
+      "recommended": true,
+      "textOverrides": {
+        "contextWindowTokens": 1048576,
+        "maxOutputTokens": 65536
+      },
+      "tags": [
+        {
+          "text": "推荐",
+          "color": "purple"
+        },
+        {
+          "text": "旗舰",
+          "color": "blue"
+        }
+      ]
+    },
+    {
+      "upstreamModelId": "doubao-seed-2-1-lite-260915",
+      "displayName": "Doubao Seed 2.1 Lite",
+      "capability": "text",
+      "protocolProfileId": "volcengine-ark-chat",
+      "icon": "doubao",
+      "description": "高性价比全模态深度思考模型，1024K 上下文，支持图片/视频/音频/文档理解。",
+      "recommended": true,
+      "textOverrides": {
+        "contextWindowTokens": 1048576,
+        "maxOutputTokens": 65536
+      },
+      "tags": [
+        {
+          "text": "推荐",
+          "color": "purple"
+        },
+        {
+          "text": "高性价比",
+          "color": "green"
+        }
+      ]
+    },
+    {
+      "upstreamModelId": "doubao-seed-2-1-turbo-260628",
+      "displayName": "Doubao Seed 2.1 Turbo",
+      "capability": "text",
+      "protocolProfileId": "volcengine-ark-chat",
+      "icon": "doubao",
+      "description": "高速全模态深度思考模型，256K 上下文，适合低延迟创作与交互。",
+      "recommended": false,
+      "presetHint": "doubao-seed-2-1-lite",
+      "textOverrides": {
+        "contextWindowTokens": 262144,
+        "maxOutputTokens": 32768
+      },
+      "tags": [
+        {
+          "text": "高速",
+          "color": "cyan"
+        }
+      ]
+    },
+    {
+      "upstreamModelId": "doubao-seed-2-0-lite-260428",
+      "displayName": "Doubao Seed 2.0 Lite",
+      "capability": "text",
+      "protocolProfileId": "volcengine-ark-chat",
+      "icon": "doubao",
+      "description": "LTS 长期支持版，256K 上下文，支持深度思考与多模态理解。",
+      "recommended": false,
+      "tags": [
+        {
+          "text": "LTS",
+          "color": "gray"
+        }
+      ]
+    },
+    {
+      "upstreamModelId": "doubao-seed-2-0-mini-260428",
+      "displayName": "Doubao Seed 2.0 Mini",
+      "capability": "text",
+      "protocolProfileId": "volcengine-ark-chat",
+      "icon": "doubao",
+      "description": "轻量 LTS 版本，256K 上下文，低成本日常对话与多模态理解。",
+      "recommended": false,
+      "tags": [
+        {
+          "text": "LTS",
+          "color": "gray"
+        }
+      ]
+    },
+    {
+      "upstreamModelId": "deepseek-v4-1-flash-261017",
+      "displayName": "DeepSeek V4.1 Flash",
+      "capability": "text",
+      "protocolProfileId": "volcengine-ark-chat",
+      "icon": "deepseek",
+      "description": "火山方舟托管 DeepSeek V4.1 Flash，1024K 上下文，支持深度思考与多模态理解。",
+      "recommended": false,
+      "textOverrides": {
+        "contextWindowTokens": 1048576,
+        "maxOutputTokens": 65536
+      },
+      "tags": [
+        {
+          "text": "DeepSeek",
+          "color": "blue"
+        }
+      ]
+    },
+    {
+      "upstreamModelId": "deepseek-v4-pro-ga-260813",
+      "displayName": "DeepSeek V4 Pro",
+      "capability": "text",
+      "protocolProfileId": "volcengine-ark-chat",
+      "icon": "deepseek",
+      "description": "火山方舟托管 DeepSeek V4 Pro，1024K 上下文，强推理与代码能力。",
+      "recommended": false,
+      "textOverrides": {
+        "contextWindowTokens": 1048576,
+        "maxOutputTokens": 65536
+      },
+      "tags": [
+        {
+          "text": "DeepSeek",
+          "color": "blue"
+        }
+      ]
+    },
+    {
+      "upstreamModelId": "glm-5-4-261123",
+      "displayName": "GLM 5.4",
+      "capability": "text",
+      "protocolProfileId": "volcengine-ark-chat",
+      "icon": "generic",
+      "description": "火山方舟托管 GLM 5.4，1024K 上下文，支持深度思考与多模态理解。",
+      "recommended": false,
+      "textOverrides": {
+        "contextWindowTokens": 1048576,
+        "maxOutputTokens": 32768
+      },
+      "tags": [
+        {
+          "text": "GLM",
+          "color": "cyan"
+        }
+      ]
+    },
+    {
+      "upstreamModelId": "kimi-k3-1-pro-261024",
+      "displayName": "Kimi K3.1 Pro",
+      "capability": "text",
+      "protocolProfileId": "volcengine-ark-chat",
+      "icon": "generic",
+      "description": "火山方舟托管 Kimi K3.1 Pro，1024K 上下文，支持长文本与多模态理解。",
+      "recommended": false,
+      "textOverrides": {
+        "contextWindowTokens": 1048576,
+        "maxOutputTokens": 65536
+      },
+      "tags": [
+        {
+          "text": "Kimi",
+          "color": "geekblue"
+        }
+      ]
+    },
+    {
+      "upstreamModelId": "doubao-seedream-5-5-261028",
+      "displayName": "Doubao Seedream 5.5",
+      "capability": "image",
+      "protocolProfileId": "volcengine-ark-seedream-v3",
+      "icon": "doubao",
+      "description": "最新图像创作模型：多轮精准编辑、最多 10 张参考图、原生 RGBA 透明背景生成（1K/1.5K/2K）。",
+      "recommended": true,
+      "tags": [
+        {
+          "text": "推荐",
+          "color": "purple"
+        },
+        {
+          "text": "透明背景",
+          "color": "green"
+        }
+      ]
+    },
+    {
+      "upstreamModelId": "doubao-seedream-5-0-pro-260628",
+      "displayName": "Doubao Seedream 5.0 Pro",
+      "capability": "image",
+      "protocolProfileId": "volcengine-ark-seedream-v3",
+      "icon": "doubao",
+      "description": "专业级图像生成与交互编辑模型，支持文生图、单图/多图参考（最多 10 张）。",
+      "recommended": true,
+      "tags": [
+        {
+          "text": "推荐",
+          "color": "purple"
+        }
+      ]
+    },
+    {
+      "upstreamModelId": "doubao-seedream-5-0-flash-260915",
+      "displayName": "Doubao Seedream 5.0 Flash",
+      "capability": "image",
+      "protocolProfileId": "volcengine-ark-seedream-v3",
+      "icon": "doubao",
+      "description": "高速图像生成与编辑模型，兼顾速度与画质。",
+      "recommended": false,
+      "tags": [
+        {
+          "text": "高速",
+          "color": "cyan"
+        }
+      ]
+    },
+    {
+      "upstreamModelId": "doubao-seedream-4-0-260415",
+      "displayName": "Doubao Seedream 4.0",
+      "capability": "image",
+      "protocolProfileId": "volcengine-ark-seedream-v3",
+      "icon": "doubao",
+      "description": "支持单图与多图组图生成，适合连续分镜与多方案出图。",
+      "recommended": false,
+      "tags": [
+        {
+          "text": "组图",
+          "color": "orange"
+        }
+      ]
+    },
+    {
+      "upstreamModelId": "doubao-seedance-2-5-260628",
+      "displayName": "Doubao Seedance 2.5",
+      "capability": "video",
+      "protocolProfileId": "volcengine-ark-seedance-2",
+      "icon": "doubao",
+      "description": "新一代影视级视频生成模型：4~30 秒时长、最高 4K、文生/首尾帧/全模态参考生视频。",
+      "recommended": true,
+      "tags": [
+        {
+          "text": "推荐",
+          "color": "purple"
+        },
+        {
+          "text": "30秒/4K",
+          "color": "blue"
+        }
+      ]
+    },
+    {
+      "upstreamModelId": "doubao-seedance-2-5-flash-261115",
+      "displayName": "Doubao Seedance 2.5 Flash",
+      "capability": "video",
+      "protocolProfileId": "volcengine-ark-seedance-2",
+      "icon": "doubao",
+      "description": "Seedance 2.5 高速版本：4~30 秒时长，支持全模态参考与首尾帧生视频。",
+      "recommended": true,
+      "tags": [
+        {
+          "text": "推荐",
+          "color": "purple"
+        },
+        {
+          "text": "高速",
+          "color": "cyan"
+        }
+      ]
+    },
+    {
+      "upstreamModelId": "doubao-seedance-2-0-260128",
+      "displayName": "Doubao Seedance 2.0",
+      "capability": "video",
+      "protocolProfileId": "volcengine-ark-seedance-2",
+      "icon": "doubao",
+      "description": "稳定版全模态视频生成模型：4~15 秒时长，支持最高 4K 与同步音频。",
+      "recommended": false,
+      "tags": []
+    },
+    {
+      "upstreamModelId": "doubao-seedance-2-0-fast-260128",
+      "displayName": "Doubao Seedance 2.0 Fast",
+      "capability": "video",
+      "protocolProfileId": "volcengine-ark-seedance-2",
+      "icon": "doubao",
+      "description": "Seedance 2.0 快速版：4~15 秒，生成速度更快。",
+      "recommended": false,
+      "tags": [
+        {
+          "text": "高速",
+          "color": "cyan"
+        }
+      ]
+    },
+    {
+      "upstreamModelId": "doubao-seedance-2-0-mini-260615",
+      "displayName": "Doubao Seedance 2.0 Mini",
+      "capability": "video",
+      "protocolProfileId": "volcengine-ark-seedance-2",
+      "icon": "doubao",
+      "description": "Seedance 2.0 轻量版：4~15 秒，成本更低适合快速草稿。",
+      "recommended": false,
+      "tags": [
+        {
+          "text": "轻量",
+          "color": "green"
+        }
+      ]
+    }
+  ]
+}
