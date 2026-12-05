@@ -2,7 +2,7 @@
   "registryVersion": 1,
   "name": "InUX Canvas 官方插件与技能商城",
   "repo": "PooKiZhang/Canvas-Plugin",
-  "updatedAt": "2026-12-05T14:56:00Z",
+  "updatedAt": "2026-12-05T15:23:00Z",
   "items": [
     {
       "id": "volcengine-ark",
@@ -25,7 +25,7 @@
       "id": "apimart",
       "kind": "provider",
       "name": "APImart",
-      "version": "1.1.1",
+      "version": "1.1.2",
       "author": "InUx 官方",
       "icon": "generic",
       "description": "一站式聚合多厂商旗舰模型：支持 OpenAI、Claude、Gemini、DeepSeek、Qwen 文本对话，以及 GPT-Image、Nano Banana、Seedream、Kling、Seedance、MiniMax H3、Wan 3.0 等异步图像与视频生成。只需填写 API Key 即可自动拉取并适配。",
@@ -36,7 +36,7 @@
       ],
       "path": "providers/apimart",
       "manifestPath": "providers/apimart/provider-plugin.json",
-      "releaseNotes": "v1.1.1：修复 apimart-image-v2 图像能力合同（补全 size 比例列表、resolution 1K/2K/4K 档位与参考图上限），并对齐 ratio 编码。"
+      "releaseNotes": "v1.1.2：为 GPT-Image 2/2.6、Nano Banana、Seedream、Kling V4 等全部图像模型补齐 1K/2K/4K/8K 官方精确像素表（size.presets），模型编辑器内可直接展示每个比例的精确宽高像素。"
     },
     {
       "id": "storyboard-director",

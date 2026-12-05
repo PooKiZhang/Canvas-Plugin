@@ -110,6 +110,7 @@
    * 否则需提供 `capability`、`protocolProfileId`、`icon`。
 9. **`bundledProtocols`**（可选，字符串数组）：
    * 声明随本服务商插件一并分发的专属协议包相对路径（相对于 `providers/<id>/` 目录），例如 `["protocols/apimart-image-v2.json", "protocols/apimart-video-v2.json"]`；支持纯 JSON 声明式协议清单（`apiVersion: "yingce.plugin/v2"`）或 `.yingce-plugin` 压缩包；
+   * 完整的声明式协议编写规范（DSL 表达式、图像精确像素预设表 `size.presets`、视频合同约束与超集规则）请务必同步阅读 **[PROTOCOL_SPEC.md](PROTOCOL_SPEC.md)**；
    * 客户端安装或更新服务商插件时会自动先安装这些附属协议并热重载进协议库，再完成模型适配；卸载时会自动清理不再被其他渠道使用的附属协议；
    * 专属协议 ID 请使用带版本或命名空间的新 ID（如 `apimart-image-v2`），避免与客户端内置或历史旧配置 ID 重名。
 
