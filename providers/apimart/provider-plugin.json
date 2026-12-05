@@ -3,7 +3,7 @@
   "kind": "provider",
   "id": "apimart",
   "name": "APImart",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "author": "InUx 官方",
   "icon": "generic",
   "description": "一站式聚合多厂商旗舰模型：支持 OpenAI、Claude、Gemini、DeepSeek、Qwen 文本对话，以及 GPT-Image、Nano Banana、Seedream、Kling、Seedance、MiniMax H3、Wan 3.0 等异步图像与视频生成。只需填写 API Key 即可自动拉取并适配。",

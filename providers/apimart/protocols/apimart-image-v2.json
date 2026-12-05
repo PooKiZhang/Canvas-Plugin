@@ -2,7 +2,7 @@
   "apiVersion": "yingce.plugin/v2",
   "id": "apimart-image-v2",
   "name": "APImart 异步图像生成协议 (v2)",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "author": "InUx 官方",
   "description": "基于 APImart 统一异步图像协议（POST /v1/images/generations + GET /v1/tasks/{task_id}），支持 GPT-Image 2.6/2、Nano Banana 2.1/2/Pro/Lite、Seedream 5.5/5.0、Kling V4、MiniMax H3、Qwen Image 3.0、Wan 2.7、Grok Imagine 2.0 等全系列文生图与多图参考编辑。",
   "documentation": "# APImart 异步图像生成协议 (v2)\n\n- 提交：`POST /v1/images/generations`\n- 轮询：`GET /v1/tasks/{task_id}?language=zh`\n- 鉴权：`Authorization: Bearer <API_KEY>`\n- 参考图：通过 `image_urls` 传入公网 URL 或 `data:image/...;base64,...`\n- 结果提取：`data.result.images[].url[]`",
@@ -67,6 +67,8 @@
             "name": "aspectRatio",
             "label": "画幅比例",
             "type": "string",
+            "binding": "size",
+            "encoding": "ratio",
             "required": false,
             "mapping": "size",
             "values": [
@@ -80,10 +82,16 @@
               "2:3",
               "5:4",
               "4:5",
+              "2:1",
+              "1:2",
+              "3:1",
+              "1:3",
               "21:9",
               "9:21",
-              "2:1",
-              "1:2"
+              "1:4",
+              "4:1",
+              "1:8",
+              "8:1"
             ],
             "default": "1:1",
             "enabled": true,
@@ -93,12 +101,14 @@
             "name": "resolution",
             "label": "分辨率档位",
             "type": "string",
+            "binding": "resolution",
             "required": false,
             "mapping": "resolution",
             "values": [
               "1k",
               "2k",
-              "4k"
+              "4k",
+              "8k"
             ],
             "default": "2k",
             "enabled": true,
@@ -109,6 +119,7 @@
             "name": "imageCount",
             "label": "生成张数",
             "type": "integer",
+            "binding": "n",
             "required": false,
             "mapping": "n",
             "min": 1,
@@ -126,36 +137,69 @@
               "maxImageBytes": 20971520,
               "maskSupported": false
             },
-            "ratios": [
-              "auto",
-              "1:1",
-              "16:9",
-              "9:16",
-              "4:3",
-              "3:4",
-              "3:2",
-              "2:3",
-              "5:4",
-              "4:5",
-              "21:9"
-            ],
-            "defaultRatio": "1:1",
-            "resolutions": [
-              "1k",
-              "2k",
-              "4k"
-            ],
-            "defaultResolution": "2k",
-            "operations": [
-              "text_to_image",
-              "image_to_image"
-            ]
+            "size": {
+              "parameter": "size",
+              "values": [
+                "auto",
+                "1:1",
+                "16:9",
+                "9:16",
+                "4:3",
+                "3:4",
+                "3:2",
+                "2:3",
+                "5:4",
+                "4:5",
+                "2:1",
+                "1:2",
+                "3:1",
+                "1:3",
+                "21:9",
+                "9:21",
+                "1:4",
+                "4:1",
+                "1:8",
+                "8:1"
+              ],
+              "default": "1:1",
+              "allowCustom": true,
+              "presets": [],
+              "defaultTier": ""
+            },
+            "resolution": {
+              "supported": true,
+              "values": [
+                "1k",
+                "2k",
+                "4k",
+                "8k"
+              ],
+              "default": "2k"
+            },
+            "quality": {
+              "supported": false,
+              "values": [],
+              "default": ""
+            },
+            "transparentBackground": {
+              "supported": false,
+              "default": false
+            },
+            "responseFormat": {
+              "supported": false,
+              "default": ""
+            },
+            "outputFormat": {
+              "supported": false,
+              "default": ""
+            },
+            "maxOutputs": 10
           }
         },
         "modelPresets": [
           {
             "id": "gpt-image-2.6",
-            "label": "GPT-Image 2.6（1K/2K/4K · 最多 16 张参考图）",
+            "label": "GPT-Image 2.6 / 2.5（1K/2K/4K · 15 种比例 · 最多 16 张参考图）",
             "matches": [
               "gpt-image-2.6",
               "gpt-image-2.5"
@@ -167,34 +211,46 @@
                 "maxImageBytes": 20971520,
                 "maskSupported": false
               },
-              "ratios": [
-                "auto",
-                "1:1",
-                "3:2",
-                "2:3",
-                "4:3",
-                "3:4",
-                "5:4",
-                "4:5",
-                "16:9",
-                "9:16",
-                "2:1",
-                "1:2",
-                "21:9",
-                "9:21"
-              ],
-              "defaultRatio": "1:1",
-              "resolutions": [
-                "1k",
-                "2k",
-                "4k"
-              ],
-              "defaultResolution": "2k"
+              "size": {
+                "parameter": "size",
+                "values": [
+                  "auto",
+                  "1:1",
+                  "3:2",
+                  "2:3",
+                  "4:3",
+                  "3:4",
+                  "5:4",
+                  "4:5",
+                  "16:9",
+                  "9:16",
+                  "2:1",
+                  "1:2",
+                  "3:1",
+                  "1:3",
+                  "21:9",
+                  "9:21"
+                ],
+                "default": "1:1",
+                "allowCustom": true,
+                "presets": [],
+                "defaultTier": ""
+              },
+              "resolution": {
+                "supported": true,
+                "values": [
+                  "1k",
+                  "2k",
+                  "4k"
+                ],
+                "default": "2k"
+              },
+              "maxOutputs": 4
             }
           },
           {
             "id": "gpt-image-2",
-            "label": "GPT-Image 2（1K/2K/4K · 最多 15 张参考图 · 15 种比例）",
+            "label": "GPT-Image 2（1K/2K/4K · 15 种比例 · 最多 15 张参考图）",
             "matches": [
               "gpt-image-2"
             ],
@@ -205,29 +261,41 @@
                 "maxImageBytes": 20971520,
                 "maskSupported": false
               },
-              "ratios": [
-                "auto",
-                "1:1",
-                "3:2",
-                "2:3",
-                "4:3",
-                "3:4",
-                "5:4",
-                "4:5",
-                "16:9",
-                "9:16",
-                "2:1",
-                "1:2",
-                "21:9",
-                "9:21"
-              ],
-              "defaultRatio": "1:1",
-              "resolutions": [
-                "1k",
-                "2k",
-                "4k"
-              ],
-              "defaultResolution": "2k"
+              "size": {
+                "parameter": "size",
+                "values": [
+                  "auto",
+                  "1:1",
+                  "3:2",
+                  "2:3",
+                  "4:3",
+                  "3:4",
+                  "5:4",
+                  "4:5",
+                  "16:9",
+                  "9:16",
+                  "2:1",
+                  "1:2",
+                  "3:1",
+                  "1:3",
+                  "21:9",
+                  "9:21"
+                ],
+                "default": "1:1",
+                "allowCustom": true,
+                "presets": [],
+                "defaultTier": ""
+              },
+              "resolution": {
+                "supported": true,
+                "values": [
+                  "1k",
+                  "2k",
+                  "4k"
+                ],
+                "default": "2k"
+              },
+              "maxOutputs": 1
             }
           },
           {
@@ -244,24 +312,34 @@
                 "maxImageBytes": 20971520,
                 "maskSupported": false
               },
-              "ratios": [
-                "auto",
-                "1:1",
-                "16:9",
-                "9:16",
-                "4:3",
-                "3:4",
-                "3:2",
-                "2:3",
-                "5:4",
-                "4:5",
-                "21:9"
-              ],
-              "defaultRatio": "1:1",
-              "resolutions": [
-                "1k"
-              ],
-              "defaultResolution": "1k"
+              "size": {
+                "parameter": "size",
+                "values": [
+                  "auto",
+                  "1:1",
+                  "16:9",
+                  "9:16",
+                  "4:3",
+                  "3:4",
+                  "3:2",
+                  "2:3",
+                  "5:4",
+                  "4:5",
+                  "21:9"
+                ],
+                "default": "1:1",
+                "allowCustom": false,
+                "presets": [],
+                "defaultTier": ""
+              },
+              "resolution": {
+                "supported": true,
+                "values": [
+                  "1k"
+                ],
+                "default": "1k"
+              },
+              "maxOutputs": 1
             }
           },
           {
@@ -279,26 +357,40 @@
                 "maxImageBytes": 20971520,
                 "maskSupported": false
               },
-              "ratios": [
-                "auto",
-                "1:1",
-                "16:9",
-                "9:16",
-                "4:3",
-                "3:4",
-                "3:2",
-                "2:3",
-                "5:4",
-                "4:5",
-                "21:9"
-              ],
-              "defaultRatio": "1:1",
-              "resolutions": [
-                "1k",
-                "2k",
-                "4k"
-              ],
-              "defaultResolution": "2k"
+              "size": {
+                "parameter": "size",
+                "values": [
+                  "auto",
+                  "1:1",
+                  "16:9",
+                  "9:16",
+                  "4:3",
+                  "3:4",
+                  "3:2",
+                  "2:3",
+                  "5:4",
+                  "4:5",
+                  "21:9",
+                  "1:4",
+                  "4:1",
+                  "1:8",
+                  "8:1"
+                ],
+                "default": "1:1",
+                "allowCustom": false,
+                "presets": [],
+                "defaultTier": ""
+              },
+              "resolution": {
+                "supported": true,
+                "values": [
+                  "1k",
+                  "2k",
+                  "4k"
+                ],
+                "default": "2k"
+              },
+              "maxOutputs": 1
             }
           },
           {
@@ -314,24 +406,34 @@
                 "maxImageBytes": 20971520,
                 "maskSupported": false
               },
-              "ratios": [
-                "auto",
-                "1:1",
-                "16:9",
-                "9:16",
-                "4:3",
-                "3:4",
-                "3:2",
-                "2:3",
-                "21:9"
-              ],
-              "defaultRatio": "1:1",
-              "resolutions": [
-                "1k",
-                "2k",
-                "4k"
-              ],
-              "defaultResolution": "2k"
+              "size": {
+                "parameter": "size",
+                "values": [
+                  "auto",
+                  "1:1",
+                  "16:9",
+                  "9:16",
+                  "4:3",
+                  "3:4",
+                  "3:2",
+                  "2:3",
+                  "21:9"
+                ],
+                "default": "1:1",
+                "allowCustom": true,
+                "presets": [],
+                "defaultTier": ""
+              },
+              "resolution": {
+                "supported": true,
+                "values": [
+                  "1k",
+                  "2k",
+                  "4k"
+                ],
+                "default": "2k"
+              },
+              "maxOutputs": 1
             }
           },
           {
@@ -348,24 +450,34 @@
                 "maxImageBytes": 20971520,
                 "maskSupported": false
               },
-              "ratios": [
-                "auto",
-                "1:1",
-                "16:9",
-                "9:16",
-                "4:3",
-                "3:4",
-                "3:2",
-                "2:3",
-                "21:9"
-              ],
-              "defaultRatio": "1:1",
-              "resolutions": [
-                "2k",
-                "4k",
-                "8k"
-              ],
-              "defaultResolution": "2k"
+              "size": {
+                "parameter": "size",
+                "values": [
+                  "auto",
+                  "1:1",
+                  "16:9",
+                  "9:16",
+                  "4:3",
+                  "3:4",
+                  "3:2",
+                  "2:3",
+                  "21:9"
+                ],
+                "default": "1:1",
+                "allowCustom": false,
+                "presets": [],
+                "defaultTier": ""
+              },
+              "resolution": {
+                "supported": true,
+                "values": [
+                  "2k",
+                  "4k",
+                  "8k"
+                ],
+                "default": "2k"
+              },
+              "maxOutputs": 9
             }
           },
           {
@@ -381,24 +493,34 @@
                 "maxImageBytes": 20971520,
                 "maskSupported": false
               },
-              "ratios": [
-                "auto",
-                "1:1",
-                "16:9",
-                "9:16",
-                "4:3",
-                "3:4",
-                "3:2",
-                "2:3",
-                "21:9"
-              ],
-              "defaultRatio": "1:1",
-              "resolutions": [
-                "1k",
-                "2k",
-                "4k"
-              ],
-              "defaultResolution": "2k"
+              "size": {
+                "parameter": "size",
+                "values": [
+                  "auto",
+                  "1:1",
+                  "16:9",
+                  "9:16",
+                  "4:3",
+                  "3:4",
+                  "3:2",
+                  "2:3",
+                  "21:9"
+                ],
+                "default": "1:1",
+                "allowCustom": true,
+                "presets": [],
+                "defaultTier": ""
+              },
+              "resolution": {
+                "supported": true,
+                "values": [
+                  "1k",
+                  "2k",
+                  "4k"
+                ],
+                "default": "2k"
+              },
+              "maxOutputs": 10
             }
           },
           {
@@ -417,24 +539,34 @@
                 "maxImageBytes": 20971520,
                 "maskSupported": false
               },
-              "ratios": [
-                "auto",
-                "1:1",
-                "16:9",
-                "9:16",
-                "4:3",
-                "3:4",
-                "3:2",
-                "2:3",
-                "21:9"
-              ],
-              "defaultRatio": "1:1",
-              "resolutions": [
-                "1k",
-                "2k",
-                "4k"
-              ],
-              "defaultResolution": "2k"
+              "size": {
+                "parameter": "size",
+                "values": [
+                  "auto",
+                  "1:1",
+                  "16:9",
+                  "9:16",
+                  "4:3",
+                  "3:4",
+                  "3:2",
+                  "2:3",
+                  "21:9"
+                ],
+                "default": "1:1",
+                "allowCustom": false,
+                "presets": [],
+                "defaultTier": ""
+              },
+              "resolution": {
+                "supported": true,
+                "values": [
+                  "1k",
+                  "2k",
+                  "4k"
+                ],
+                "default": "2k"
+              },
+              "maxOutputs": 6
             }
           }
         ],
