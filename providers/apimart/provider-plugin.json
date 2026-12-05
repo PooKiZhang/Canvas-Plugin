@@ -1,0 +1,915 @@
+{
+  "schemaVersion": 1,
+  "kind": "provider",
+  "id": "apimart",
+  "name": "APImart",
+  "version": "1.0.0",
+  "author": "InUx 官方",
+  "icon": "generic",
+  "description": "一站式聚合多厂商旗舰模型：支持 OpenAI、Claude、Gemini、DeepSeek、Qwen 文本对话，以及 GPT-Image、Nano Banana、Seedream、Kling、Seedance、MiniMax H3、Wan 3.0 等异步图像与视频生成。只需填写 API Key 即可自动拉取并适配。",
+  "defaultBaseUrl": "https://api.apimart.ai",
+  "regions": [
+    {
+      "id": "global",
+      "label": "全球节点（默认）",
+      "baseUrl": "https://api.apimart.ai"
+    }
+  ],
+  "catalogProfile": "apimart",
+  "protocol": "apimart",
+  "auth": {
+    "type": "bearer",
+    "label": "APImart API Key",
+    "placeholder": "粘贴 APImart 控制台的 API Key",
+    "helpUrl": "https://apimart.ai/keys"
+  },
+  "capabilities": [
+    "text",
+    "image",
+    "video"
+  ],
+  "protocolProfileIds": {
+    "text": "openai-chat-completions",
+    "image": "apimart-images",
+    "video": "apimart-videos"
+  },
+  "routeRules": [
+    {
+      "match": [
+        "embedding",
+        "rerank",
+        "whisper",
+        "tts",
+        "flowmusic",
+        "lyria",
+        "music",
+        "midjourney",
+        "context-ir",
+        "regeneration",
+        "moderation",
+        "3d",
+        "asr"
+      ],
+      "action": "skip"
+    },
+    {
+      "match": [
+        "nano-banana",
+        "flash-image",
+        "pro-image",
+        "lite-image"
+      ],
+      "categories": [
+        "image"
+      ],
+      "capability": "image",
+      "protocolProfileId": "apimart-images",
+      "icon": "gemini"
+    },
+    {
+      "match": [
+        "gpt-image",
+        "dall-e"
+      ],
+      "categories": [
+        "image"
+      ],
+      "capability": "image",
+      "protocolProfileId": "apimart-images",
+      "icon": "openai"
+    },
+    {
+      "match": [
+        "seedream"
+      ],
+      "categories": [
+        "image"
+      ],
+      "capability": "image",
+      "protocolProfileId": "apimart-images",
+      "icon": "doubao"
+    },
+    {
+      "match": [
+        "kling-v4-image",
+        "kling-v4-long-image",
+        "kling-image"
+      ],
+      "categories": [
+        "image"
+      ],
+      "capability": "image",
+      "protocolProfileId": "apimart-images",
+      "icon": "kling"
+    },
+    {
+      "match": [
+        "minimax-h3-image",
+        "minimax-image"
+      ],
+      "categories": [
+        "image"
+      ],
+      "capability": "image",
+      "protocolProfileId": "apimart-images",
+      "icon": "minimax"
+    },
+    {
+      "match": [
+        "qwen-image",
+        "wan2.7-image",
+        "z-image"
+      ],
+      "categories": [
+        "image"
+      ],
+      "capability": "image",
+      "protocolProfileId": "apimart-images",
+      "icon": "qwen"
+    },
+    {
+      "match": [
+        "grok-imagine"
+      ],
+      "categories": [
+        "image"
+      ],
+      "capability": "image",
+      "protocolProfileId": "apimart-images",
+      "icon": "grok"
+    },
+    {
+      "match": [
+        "flux"
+      ],
+      "categories": [
+        "image"
+      ],
+      "capability": "image",
+      "protocolProfileId": "apimart-images",
+      "icon": "flux"
+    },
+    {
+      "match": [
+        "-image",
+        "t2i",
+        "i2i"
+      ],
+      "categories": [
+        "image"
+      ],
+      "capability": "image",
+      "protocolProfileId": "apimart-images",
+      "icon": "generic"
+    },
+    {
+      "match": [
+        "seedance"
+      ],
+      "categories": [
+        "video"
+      ],
+      "capability": "video",
+      "protocolProfileId": "apimart-videos",
+      "icon": "doubao"
+    },
+    {
+      "match": [
+        "minimax-hailuo",
+        "minimax-h3",
+        "hailuo"
+      ],
+      "categories": [
+        "video"
+      ],
+      "capability": "video",
+      "protocolProfileId": "apimart-videos",
+      "icon": "minimax"
+    },
+    {
+      "match": [
+        "kling-video",
+        "kling"
+      ],
+      "categories": [
+        "video"
+      ],
+      "capability": "video",
+      "protocolProfileId": "apimart-videos",
+      "icon": "kling"
+    },
+    {
+      "match": [
+        "wan3",
+        "wan2",
+        "happyhorse"
+      ],
+      "categories": [
+        "video"
+      ],
+      "capability": "video",
+      "protocolProfileId": "apimart-videos",
+      "icon": "qwen"
+    },
+    {
+      "match": [
+        "veo",
+        "sora",
+        "t2v",
+        "i2v",
+        "-video"
+      ],
+      "categories": [
+        "video"
+      ],
+      "capability": "video",
+      "protocolProfileId": "apimart-videos",
+      "icon": "generic"
+    },
+    {
+      "match": [
+        "claude"
+      ],
+      "capability": "text",
+      "protocolProfileId": "anthropic-messages",
+      "icon": "claude"
+    },
+    {
+      "match": [
+        "gemini"
+      ],
+      "capability": "text",
+      "protocolProfileId": "google-gemini-generate-content",
+      "icon": "gemini"
+    },
+    {
+      "match": [
+        "gpt-5.2-pro",
+        "gpt-5-pro",
+        "gpt-6"
+      ],
+      "capability": "text",
+      "protocolProfileId": "openai-responses",
+      "icon": "openai"
+    },
+    {
+      "match": [
+        "qwen3.8-max"
+      ],
+      "capability": "text",
+      "protocolProfileId": "openai-responses",
+      "icon": "qwen"
+    },
+    {
+      "match": [
+        "gpt-",
+        "o1",
+        "o3",
+        "o4"
+      ],
+      "capability": "text",
+      "protocolProfileId": "openai-chat-completions",
+      "icon": "openai"
+    },
+    {
+      "match": [
+        "deepseek"
+      ],
+      "capability": "text",
+      "protocolProfileId": "openai-chat-completions",
+      "icon": "deepseek"
+    },
+    {
+      "match": [
+        "qwen"
+      ],
+      "capability": "text",
+      "protocolProfileId": "openai-chat-completions",
+      "icon": "qwen"
+    },
+    {
+      "match": [
+        "grok"
+      ],
+      "capability": "text",
+      "protocolProfileId": "openai-chat-completions",
+      "icon": "grok"
+    },
+    {
+      "match": [
+        "doubao",
+        "glm",
+        "kimi",
+        "minimax"
+      ],
+      "categories": [
+        "chat",
+        "text",
+        "llm"
+      ],
+      "capability": "text",
+      "protocolProfileId": "openai-chat-completions",
+      "icon": "generic"
+    }
+  ],
+  "unsupportedNotices": [
+    "图像与视频模型使用 APImart 统一异步任务协议（apimart-images / apimart-videos），需客户端实现对应协议适配器后生效。",
+    "Midjourney 专用交互工作流（Imagine/U1-U4/V1-V4/Inpaint Modal）、Seedream/Grok 图层拆分与选区编辑、Seedance 私域虚拟人像素材、MiniMax-H3 Context-IR 与 2K Regeneration 将在后续版本扩展。",
+    "TTS（gpt-4o-mini-tts）、Whisper 语音转录（whisper-1）与 Flow Music / Lyria 3.5 音乐生成暂未在当前画布中开放。"
+  ],
+  "presetModels": [
+    {
+      "upstreamModelId": "claude-opus-4-8",
+      "displayName": "Claude Opus 4.8",
+      "capability": "text",
+      "protocolProfileId": "anthropic-messages",
+      "icon": "claude",
+      "description": "Anthropic 旗舰对话与推理模型，走原生 /v1/messages 协议，支持多模态理解、工具调用与深度思考。",
+      "recommended": true,
+      "tags": [
+        {
+          "text": "推荐",
+          "color": "purple"
+        },
+        {
+          "text": "旗舰",
+          "color": "blue"
+        }
+      ]
+    },
+    {
+      "upstreamModelId": "claude-sonnet-4-6",
+      "displayName": "Claude Sonnet 4.6",
+      "capability": "text",
+      "protocolProfileId": "anthropic-messages",
+      "icon": "claude",
+      "description": "Anthropic 均衡旗舰模型，走原生 /v1/messages 协议，兼顾代码、创作与响应速度。",
+      "recommended": true,
+      "tags": [
+        {
+          "text": "推荐",
+          "color": "purple"
+        },
+        {
+          "text": "均衡",
+          "color": "green"
+        }
+      ]
+    },
+    {
+      "upstreamModelId": "gpt-6-astra",
+      "displayName": "GPT-6 Astra",
+      "capability": "text",
+      "protocolProfileId": "openai-responses",
+      "icon": "openai",
+      "description": "OpenAI 新一代多模态推理模型，走 /v1/responses 协议，支持工具调用与上下文缓存。",
+      "recommended": true,
+      "tags": [
+        {
+          "text": "推荐",
+          "color": "purple"
+        },
+        {
+          "text": "Responses",
+          "color": "blue"
+        }
+      ]
+    },
+    {
+      "upstreamModelId": "gpt-5.2-pro",
+      "displayName": "GPT-5.2 Pro",
+      "capability": "text",
+      "protocolProfileId": "openai-responses",
+      "icon": "openai",
+      "description": "OpenAI 专业级深度推理模型，走 /v1/responses 协议，支持文本与图像多模态输入。",
+      "recommended": false,
+      "tags": [
+        {
+          "text": "Responses",
+          "color": "blue"
+        }
+      ]
+    },
+    {
+      "upstreamModelId": "gpt-5.1",
+      "displayName": "GPT-5.1",
+      "capability": "text",
+      "protocolProfileId": "openai-chat-completions",
+      "icon": "openai",
+      "description": "OpenAI 通用多模态对话模型，兼容 Chat Completions 协议。",
+      "recommended": true,
+      "tags": [
+        {
+          "text": "推荐",
+          "color": "purple"
+        }
+      ]
+    },
+    {
+      "upstreamModelId": "gpt-5-mini",
+      "displayName": "GPT-5 Mini",
+      "capability": "text",
+      "protocolProfileId": "openai-chat-completions",
+      "icon": "openai",
+      "description": "轻量高速对话模型，适合日常创作辅助与低成本批处理。",
+      "recommended": false,
+      "tags": [
+        {
+          "text": "轻量",
+          "color": "green"
+        }
+      ]
+    },
+    {
+      "upstreamModelId": "gemini-3.5-flash",
+      "displayName": "Gemini 3.5 Flash",
+      "capability": "text",
+      "protocolProfileId": "google-gemini-generate-content",
+      "icon": "gemini",
+      "description": "Google 高速全模态模型，走原生 /v1beta/models 协议，适合低延迟多模态理解与创作。",
+      "recommended": true,
+      "tags": [
+        {
+          "text": "推荐",
+          "color": "purple"
+        },
+        {
+          "text": "高速",
+          "color": "cyan"
+        }
+      ]
+    },
+    {
+      "upstreamModelId": "gemini-3.1-pro-preview",
+      "displayName": "Gemini 3.1 Pro",
+      "capability": "text",
+      "protocolProfileId": "google-gemini-generate-content",
+      "icon": "gemini",
+      "description": "Google 旗舰全模态推理模型，走原生 Gemini 协议，擅长长上下文与复杂视觉分析。",
+      "recommended": true,
+      "tags": [
+        {
+          "text": "推荐",
+          "color": "purple"
+        },
+        {
+          "text": "旗舰",
+          "color": "blue"
+        }
+      ]
+    },
+    {
+      "upstreamModelId": "gemini-2.5-pro",
+      "displayName": "Gemini 2.5 Pro",
+      "capability": "text",
+      "protocolProfileId": "google-gemini-generate-content",
+      "icon": "gemini",
+      "description": "Google 稳定版全模态推理模型，走原生 Gemini 协议。",
+      "recommended": false,
+      "tags": [
+        {
+          "text": "稳定",
+          "color": "gray"
+        }
+      ]
+    },
+    {
+      "upstreamModelId": "deepseek-v4-pro",
+      "displayName": "DeepSeek V4 Pro",
+      "capability": "text",
+      "protocolProfileId": "openai-chat-completions",
+      "icon": "deepseek",
+      "description": "DeepSeek 旗舰推理与代码模型，兼容 OpenAI Chat Completions 协议。",
+      "recommended": false,
+      "tags": [
+        {
+          "text": "DeepSeek",
+          "color": "blue"
+        }
+      ]
+    },
+    {
+      "upstreamModelId": "qwen3.8-max",
+      "displayName": "Qwen 3.8 Max",
+      "capability": "text",
+      "protocolProfileId": "openai-responses",
+      "icon": "qwen",
+      "description": "通义千问旗舰深度思考模型，走 /v1/responses 协议，支持内置联网搜索与工具调用。",
+      "recommended": false,
+      "tags": [
+        {
+          "text": "Responses",
+          "color": "blue"
+        },
+        {
+          "text": "深度思考",
+          "color": "cyan"
+        }
+      ]
+    },
+    {
+      "upstreamModelId": "gpt-image-2.6-sunburst",
+      "displayName": "GPT-Image 2.6 Sunburst",
+      "capability": "image",
+      "protocolProfileId": "apimart-images",
+      "icon": "openai",
+      "description": "GPT-Image 2.6 高质版：支持文生图、多图编辑、1K/2K/4K、透明背景、GIF 与 SVG 输出。",
+      "recommended": true,
+      "tags": [
+        {
+          "text": "推荐",
+          "color": "purple"
+        },
+        {
+          "text": "4K",
+          "color": "blue"
+        }
+      ]
+    },
+    {
+      "upstreamModelId": "gpt-image-2.6-flare",
+      "displayName": "GPT-Image 2.6 Flare",
+      "capability": "image",
+      "protocolProfileId": "apimart-images",
+      "icon": "openai",
+      "description": "GPT-Image 2.6 极速版：兼顾出图速度与编辑能力，支持 1K/2K/4K 与多参考图。",
+      "recommended": false,
+      "tags": [
+        {
+          "text": "高速",
+          "color": "cyan"
+        }
+      ]
+    },
+    {
+      "upstreamModelId": "gpt-image-2",
+      "displayName": "GPT-Image 2",
+      "capability": "image",
+      "protocolProfileId": "apimart-images",
+      "icon": "openai",
+      "description": "经典高质文生图/图生图模型，支持 15 种比例、1K/2K/4K 与最多 15 张参考图。",
+      "recommended": true,
+      "tags": [
+        {
+          "text": "推荐",
+          "color": "purple"
+        }
+      ]
+    },
+    {
+      "upstreamModelId": "gemini-nano-banana-2.1",
+      "displayName": "Nano Banana 2.1",
+      "capability": "image",
+      "protocolProfileId": "apimart-images",
+      "icon": "gemini",
+      "description": "Google 最新 Nano Banana 2.1 图像模型，支持文生图、参考图编辑、14 种比例与最高 4K 输出。",
+      "recommended": true,
+      "tags": [
+        {
+          "text": "推荐",
+          "color": "purple"
+        },
+        {
+          "text": "4K",
+          "color": "blue"
+        }
+      ]
+    },
+    {
+      "upstreamModelId": "gemini-3.1-flash-image-preview",
+      "displayName": "Nano Banana 2",
+      "capability": "image",
+      "protocolProfileId": "apimart-images",
+      "icon": "gemini",
+      "description": "Gemini 3.1 图像生成与编辑模型，支持最多 14 张参考图、4K 输出与极端宽高比。",
+      "recommended": true,
+      "tags": [
+        {
+          "text": "推荐",
+          "color": "purple"
+        },
+        {
+          "text": "多图参考",
+          "color": "green"
+        }
+      ]
+    },
+    {
+      "upstreamModelId": "gemini-3-pro-image-preview",
+      "displayName": "Nano Banana Pro",
+      "capability": "image",
+      "protocolProfileId": "apimart-images",
+      "icon": "gemini",
+      "description": "Gemini 3 Pro 专业级图像创作与多图参考编辑模型。",
+      "recommended": false,
+      "tags": [
+        {
+          "text": "专业",
+          "color": "blue"
+        }
+      ]
+    },
+    {
+      "upstreamModelId": "gemini-3.1-flash-lite-image",
+      "displayName": "Nano Banana Lite",
+      "capability": "image",
+      "protocolProfileId": "apimart-images",
+      "icon": "gemini",
+      "description": "Gemini 3.1 轻量低成本 1K 图像生成模型，支持最多 14 张参考图与快速批量出图。",
+      "recommended": false,
+      "tags": [
+        {
+          "text": "高性价比",
+          "color": "green"
+        }
+      ]
+    },
+    {
+      "upstreamModelId": "seedream-5-5",
+      "displayName": "Seedream 5.5",
+      "capability": "image",
+      "protocolProfileId": "apimart-images",
+      "icon": "doubao",
+      "description": "即梦最新图像模型：最多 10 张参考图、原生透明背景与最高 4K 精确像素输出。",
+      "recommended": true,
+      "tags": [
+        {
+          "text": "推荐",
+          "color": "purple"
+        },
+        {
+          "text": "透明背景",
+          "color": "green"
+        }
+      ]
+    },
+    {
+      "upstreamModelId": "seedream-5-0-pro",
+      "displayName": "Seedream 5.0 Pro",
+      "capability": "image",
+      "protocolProfileId": "apimart-images",
+      "icon": "doubao",
+      "description": "专业级图像生成与多参考图融合模型（最多 10 张参考图），支持 1K/1.5K/2K。",
+      "recommended": false,
+      "tags": []
+    },
+    {
+      "upstreamModelId": "kling-v4-image",
+      "displayName": "Kling V4 Image",
+      "capability": "image",
+      "protocolProfileId": "apimart-images",
+      "icon": "kling",
+      "description": "可灵 V4 图像模型：支持最多 10 张参考图、关联组图、单次 1~9 张，最高 8K PNG。",
+      "recommended": true,
+      "tags": [
+        {
+          "text": "推荐",
+          "color": "purple"
+        },
+        {
+          "text": "8K/组图",
+          "color": "orange"
+        }
+      ]
+    },
+    {
+      "upstreamModelId": "minimax-h3-image",
+      "displayName": "MiniMax H3 Image",
+      "capability": "image",
+      "protocolProfileId": "apimart-images",
+      "icon": "minimax",
+      "description": "擅长写实摄影、海报与带文字画面，支持最多 16 张参考图与最高 4K 输出。",
+      "recommended": false,
+      "tags": [
+        {
+          "text": "写实/文字",
+          "color": "gold"
+        }
+      ]
+    },
+    {
+      "upstreamModelId": "qwen-image-3.0-pro",
+      "displayName": "Qwen Image 3.0 Pro",
+      "capability": "image",
+      "protocolProfileId": "apimart-images",
+      "icon": "qwen",
+      "description": "通义图像 3.0 专业版，擅长中文密集排版、图文海报与参考图编辑（1K/2K）。",
+      "recommended": false,
+      "tags": [
+        {
+          "text": "文字排版",
+          "color": "geekblue"
+        }
+      ]
+    },
+    {
+      "upstreamModelId": "wan2.7-image-pro",
+      "displayName": "Wan 2.7 Image Pro",
+      "capability": "image",
+      "protocolProfileId": "apimart-images",
+      "icon": "qwen",
+      "description": "万相 2.7 专业图像模型，支持文生图最高 4K、多图参考编辑与组图生成。",
+      "recommended": false,
+      "tags": [
+        {
+          "text": "4K",
+          "color": "blue"
+        }
+      ]
+    },
+    {
+      "upstreamModelId": "grok-imagine-image-2.0",
+      "displayName": "Grok Imagine 2.0",
+      "capability": "image",
+      "protocolProfileId": "apimart-images",
+      "icon": "grok",
+      "description": "xAI 官方图像生成与编辑模型，支持 1~10 张输出、1K/2K 与 14 种宽高比。",
+      "recommended": false,
+      "tags": [
+        {
+          "text": "Grok",
+          "color": "gray"
+        }
+      ]
+    },
+    {
+      "upstreamModelId": "seedance-2.5",
+      "displayName": "Seedance 2.5",
+      "capability": "video",
+      "protocolProfileId": "apimart-videos",
+      "icon": "doubao",
+      "description": "旗舰影视级视频模型：最长 30 秒、最高 4K、支持文生/首尾帧/多模态参考/视频延长。",
+      "recommended": true,
+      "tags": [
+        {
+          "text": "推荐",
+          "color": "purple"
+        },
+        {
+          "text": "30秒/4K",
+          "color": "blue"
+        }
+      ]
+    },
+    {
+      "upstreamModelId": "seedance-2-5-flash",
+      "displayName": "Seedance 2.5 Flash",
+      "capability": "video",
+      "protocolProfileId": "apimart-videos",
+      "icon": "doubao",
+      "description": "Seedance 2.5 高速版：最长 30 秒、480P/720P，支持首尾帧与多模态参考。",
+      "recommended": true,
+      "tags": [
+        {
+          "text": "推荐",
+          "color": "purple"
+        },
+        {
+          "text": "高速",
+          "color": "cyan"
+        }
+      ]
+    },
+    {
+      "upstreamModelId": "seedance-2.0",
+      "displayName": "Seedance 2.0",
+      "capability": "video",
+      "protocolProfileId": "apimart-videos",
+      "icon": "doubao",
+      "description": "稳定版全模态有声视频模型，支持文生、首尾帧、参考视频与参考音频。",
+      "recommended": false,
+      "tags": []
+    },
+    {
+      "upstreamModelId": "MiniMax-H3",
+      "displayName": "MiniMax H3",
+      "capability": "video",
+      "protocolProfileId": "apimart-videos",
+      "icon": "minimax",
+      "description": "MiniMax 旗舰视频模型：768P/2K、4~15 秒带音轨，支持首尾帧与图/视/音全模态参考。",
+      "recommended": true,
+      "tags": [
+        {
+          "text": "推荐",
+          "color": "purple"
+        },
+        {
+          "text": "2K/有声",
+          "color": "blue"
+        }
+      ]
+    },
+    {
+      "upstreamModelId": "MiniMax-H3-Max",
+      "displayName": "MiniMax H3 Max",
+      "capability": "video",
+      "protocolProfileId": "apimart-videos",
+      "icon": "minimax",
+      "description": "MiniMax V2 极速版：480P/768P/1080P、5~15 秒带音轨，支持首尾帧与多模态参考。",
+      "recommended": true,
+      "tags": [
+        {
+          "text": "推荐",
+          "color": "purple"
+        },
+        {
+          "text": "高速",
+          "color": "cyan"
+        }
+      ]
+    },
+    {
+      "upstreamModelId": "MiniMax-H3-Lite",
+      "displayName": "MiniMax H3 Lite",
+      "capability": "video",
+      "protocolProfileId": "apimart-videos",
+      "icon": "minimax",
+      "description": "MiniMax 轻量视频模型：480P/768P、4~15 秒，适合低成本快速草稿验证。",
+      "recommended": false,
+      "tags": [
+        {
+          "text": "轻量",
+          "color": "green"
+        }
+      ]
+    },
+    {
+      "upstreamModelId": "MiniMax-Hailuo-2.3",
+      "displayName": "MiniMax Hailuo 2.3",
+      "capability": "video",
+      "protocolProfileId": "apimart-videos",
+      "icon": "minimax",
+      "description": "海螺 2.3 视频模型：6/10 秒、768P/1080P，内置 15 种运镜指令控制。",
+      "recommended": false,
+      "tags": [
+        {
+          "text": "运镜控制",
+          "color": "orange"
+        }
+      ]
+    },
+    {
+      "upstreamModelId": "wan3.0-video-prime",
+      "displayName": "Wan 3.0 Video Prime",
+      "capability": "video",
+      "protocolProfileId": "apimart-videos",
+      "icon": "qwen",
+      "description": "万相 3.0 旗舰全能参考视频模型：2~30 秒、最高 1080P，支持图/视/音多模态参考。",
+      "recommended": true,
+      "tags": [
+        {
+          "text": "推荐",
+          "color": "purple"
+        },
+        {
+          "text": "30秒",
+          "color": "blue"
+        }
+      ]
+    },
+    {
+      "upstreamModelId": "wan3.0-video",
+      "displayName": "Wan 3.0 Video",
+      "capability": "video",
+      "protocolProfileId": "apimart-videos",
+      "icon": "qwen",
+      "description": "万相 3.0 标准全能参考视频模型：2~30 秒、480P/720P/1080P。",
+      "recommended": false,
+      "tags": []
+    },
+    {
+      "upstreamModelId": "happyhorse-1.1",
+      "displayName": "HappyHorse 1.1",
+      "capability": "video",
+      "protocolProfileId": "apimart-videos",
+      "icon": "qwen",
+      "description": "阿里云百炼 HappyHorse 1.1：3~15 秒、720P/1080P，自动路由文生/图生/参考生视频。",
+      "recommended": false,
+      "tags": [
+        {
+          "text": "1080P",
+          "color": "cyan"
+        }
+      ]
+    },
+    {
+      "upstreamModelId": "kling-video-o1",
+      "displayName": "Kling Video O1",
+      "capability": "video",
+      "protocolProfileId": "apimart-videos",
+      "icon": "kling",
+      "description": "可灵推理增强视频模型：720P/1080P，支持多图引用语法（<<<image_N>>>）精准控图。",
+      "recommended": true,
+      "tags": [
+        {
+          "text": "推荐",
+          "color": "purple"
+        },
+        {
+          "text": "推理增强",
+          "color": "gold"
+        }
+      ]
+    }
+  ]
+}
