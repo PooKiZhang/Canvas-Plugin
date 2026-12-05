@@ -51,6 +51,9 @@
     "image": "volcengine-ark-seedream-v3",
     "video": "volcengine-ark-seedance-2"
   },
+  "bundledProtocols": [
+    "protocols/custom-image-v2.json"
+  ],
   "routeRules": [
     {
       "match": ["embedding", "rerank", "seed3d", "seed-audio"],
@@ -105,28 +108,32 @@
    * `categories`：可选，上游目录返回的分类名（如 `chat`、`image`、`video`）；
    * `action: "skip"`：表示该类模型（如 embedding / 3D / 语音识别等）不自动归类，标为待配置；
    * 否则需提供 `capability`、`protocolProfileId`、`icon`。
+9. **`bundledProtocols`**（可选，字符串数组）：
+   * 声明随本服务商插件一并分发的专属协议包相对路径（相对于 `providers/<id>/` 目录），例如 `["protocols/apimart-image-v2.json", "protocols/apimart-video-v2.json"]`；支持纯 JSON 声明式协议清单（`apiVersion: "yingce.plugin/v2"`）或 `.yingce-plugin` 压缩包；
+   * 客户端安装或更新服务商插件时会自动先安装这些附属协议并热重载进协议库，再完成模型适配；卸载时会自动清理不再被其他渠道使用的附属协议；
+   * 专属协议 ID 请使用带版本或命名空间的新 ID（如 `apimart-image-v2`），避免与客户端内置或历史旧配置 ID 重名。
 
 ### 2.3 InUX 客户端常用内置 `protocolProfileId` 参考
 
-制作新服务商插件时，可直接复用客户端已内置的声明式协议 ID：
+制作新服务商插件时，可直接复用客户端已内置的新版声明式（`reference`）协议 ID：
 
 * **文本对话（`text`）**：
-  * `openai-chat-completions`（标准 OpenAI Chat Completions）
-  * `openai-responses`（OpenAI Responses API）
-  * `anthropic-messages`（Claude Messages API）
-  * `google-gemini-generate-content`（Google Gemini）
+  * `chat-completion`（标准 OpenAI Chat Completions）
+  * `openai-response`（OpenAI Responses API）
+  * `claude-api`（Anthropic Claude Messages API）
+  * `reference:gemini-generate-content`（Google Gemini generateContent）
   * `volcengine-ark-chat`（火山方舟 Chat API v3）
   * `deepseek-chat`、`kimi-chat`、`zhipu-glm-chat`、`dashscope-qwen-native`、`minimax-text-native`、`xai-grok-chat`、`openrouter-chat`
 * **图片生成（`image`）**：
-  * `openai-images`（标准 OpenAI Images）
-  * `google-gemini-image`（Gemini 图像）
+  * `openai-image`（标准 OpenAI Images）
+  * `gemini-image`（Google Gemini 图像）
   * `volcengine-ark-seedream-v3`（火山方舟 Seedream 5.5 / 5.0 / 4.x）
-  * `bfl-flux`、`kling-image`、`minimax-image`、`dashscope-wanx-image`、`dashscope-qwen-image`、`zhipu-cogview`
+  * `bfl-flux`、`kling-image`、`minimax-image`、`reference:dashscope-wanx-image`、`dashscope-qwen-image`、`zhipu-cogview`
 * **视频生成（`video`）**：
-  * `openai-videos`
-  * `google-gemini-veo`
+  * `newapi`（OpenAI Videos / Sora）
+  * `reference:gemini-veo`（Google Gemini Veo）
   * `volcengine-ark-seedance-2`（火山方舟 Seedance 2.5 / 2.0）
-  * `kling-video`、`minimax-hailuo-video-v2`、`dashscope-wan-video`、`vidu-video`、`runway-video`、`luma-dream-machine`
+  * `kling-video`、`reference:minimax-video`、`dashscope-wan-video`、`dashscope-wan3-video`、`vidu-video`、`runway-video`、`luma-dream-machine`
 
 ---
 

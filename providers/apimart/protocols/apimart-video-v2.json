@@ -1,0 +1,538 @@
+{
+  "apiVersion": "yingce.plugin/v2",
+  "id": "apimart-video-v2",
+  "name": "APImart 异步视频生成协议 (v2)",
+  "version": "2.0.0",
+  "author": "InUx 官方",
+  "description": "基于 APImart 统一异步视频协议（POST /v1/videos/generations + GET /v1/tasks/{task_id}），支持 Seedance 2.5/2.0、MiniMax H3/Max/Lite/Hailuo 2.3、Wan 3.0/Prime、HappyHorse 1.1、Kling Video O1 等文生、图生、首尾帧与多模态参考视频生成。",
+  "documentation": "# APImart 异步视频生成协议 (v2)\n\n- 提交：`POST /v1/videos/generations`\n- 轮询：`GET /v1/tasks/{task_id}?language=zh`\n- 鉴权：`Authorization: Bearer <API_KEY>`\n- 参考素材：支持 `image_urls`、`video_urls`、`audio_urls`\n- 结果提取：`data.result.videos[].url[]`",
+  "permissions": [
+    "generation.run",
+    "media.read"
+  ],
+  "configuration": {
+    "fields": [
+      {
+        "name": "apiKey",
+        "type": "secret",
+        "label": "APImart API Key",
+        "required": true
+      }
+    ]
+  },
+  "contributes": {
+    "providers": [
+      {
+        "id": "apimart-video-v2",
+        "label": "APImart 异步视频生成 (v2)",
+        "capabilities": [
+          "video"
+        ],
+        "scopes": [
+          "admin.system-channel",
+          "user.custom-channel",
+          "canvas",
+          "creation",
+          "agent"
+        ],
+        "baseUrl": "https://api.apimart.ai",
+        "requiresPublicMediaUrls": true,
+        "auth": {
+          "type": "bearer",
+          "field": "apiKey"
+        },
+        "parameters": [
+          {
+            "name": "aspectRatio",
+            "label": "画幅比例",
+            "type": "string",
+            "binding": "aspect_ratio",
+            "values": [
+              "adaptive",
+              "16:9",
+              "9:16",
+              "4:3",
+              "3:4",
+              "1:1",
+              "21:9"
+            ],
+            "default": "16:9",
+            "enabled": true,
+            "pricing": true,
+            "description": "视频画面比例（如 16:9、9:16、1:1、adaptive）。"
+          },
+          {
+            "name": "resolution",
+            "label": "分辨率",
+            "type": "string",
+            "binding": "resolution",
+            "values": [
+              "480p",
+              "720p",
+              "768p",
+              "1080p",
+              "2k",
+              "4k"
+            ],
+            "default": "720p",
+            "enabled": true,
+            "pricing": true,
+            "description": "输出视频分辨率档位，具体可选范围以所选模型为准。"
+          },
+          {
+            "name": "duration",
+            "label": "时长（秒）",
+            "type": "integer",
+            "binding": "duration",
+            "min": 2,
+            "max": 30,
+            "default": 5,
+            "enabled": true,
+            "pricing": true,
+            "description": "视频生成时长（秒）。"
+          },
+          {
+            "name": "watermark",
+            "label": "水印",
+            "type": "boolean",
+            "binding": "watermark",
+            "default": false,
+            "enabled": false,
+            "description": "是否在生成视频中添加水印。"
+          }
+        ],
+        "editorDefaults": {
+          "video": {
+            "references": {
+              "promptMaxChars": 12000,
+              "minImages": 0,
+              "maxImages": 10,
+              "maxImageBytes": 31457280,
+              "maxVideos": 3,
+              "maxVideoBytes": 52428800,
+              "maxVideoDurationSeconds": 15,
+              "maxAudios": 3,
+              "maxAudioBytes": 15728640,
+              "maxAudioDurationSeconds": 15
+            },
+            "duration": {
+              "selection": "range",
+              "min": 4,
+              "max": 15,
+              "step": 1,
+              "values": [],
+              "default": 5
+            },
+            "durationSupported": true,
+            "ratios": [
+              "16:9",
+              "9:16",
+              "1:1",
+              "4:3",
+              "3:4",
+              "21:9"
+            ],
+            "defaultRatio": "16:9",
+            "resolutions": [
+              "480p",
+              "720p",
+              "1080p"
+            ],
+            "defaultResolution": "720p",
+            "operations": [
+              "text_to_video",
+              "image_to_video",
+              "first_last_frame",
+              "omni_reference"
+            ]
+          }
+        },
+        "modelPresets": [
+          {
+            "id": "seedance-2.5",
+            "label": "Seedance 2.5（4–30s · 最高 4K · 30 图/10 视频/10 音频）",
+            "matches": [
+              "seedance-2.5",
+              "seedance-2-5"
+            ],
+            "video": {
+              "references": {
+                "promptMaxChars": 12000,
+                "minImages": 0,
+                "maxImages": 30,
+                "maxImageBytes": 31457280,
+                "maxVideos": 10,
+                "maxVideoBytes": 52428800,
+                "maxVideoDurationSeconds": 15,
+                "maxAudios": 10,
+                "maxAudioBytes": 15728640,
+                "maxAudioDurationSeconds": 15
+              },
+              "duration": {
+                "selection": "range",
+                "min": 4,
+                "max": 30,
+                "step": 1,
+                "values": [],
+                "default": 5
+              },
+              "ratios": [
+                "adaptive",
+                "16:9",
+                "9:16",
+                "4:3",
+                "3:4",
+                "1:1",
+                "21:9"
+              ],
+              "defaultRatio": "adaptive",
+              "resolutions": [
+                "480p",
+                "720p",
+                "1080p",
+                "4k"
+              ],
+              "defaultResolution": "720p"
+            }
+          },
+          {
+            "id": "seedance-2.0",
+            "label": "Seedance 2.0（4–15s · 9 图/3 视频/3 音频）",
+            "matches": [
+              "seedance-2.0",
+              "seedance-2-0"
+            ],
+            "video": {
+              "references": {
+                "promptMaxChars": 12000,
+                "minImages": 0,
+                "maxImages": 9,
+                "maxImageBytes": 31457280,
+                "maxVideos": 3,
+                "maxVideoBytes": 52428800,
+                "maxVideoDurationSeconds": 15,
+                "maxAudios": 3,
+                "maxAudioBytes": 15728640,
+                "maxAudioDurationSeconds": 15
+              },
+              "duration": {
+                "selection": "range",
+                "min": 4,
+                "max": 15,
+                "step": 1,
+                "values": [],
+                "default": 5
+              },
+              "ratios": [
+                "adaptive",
+                "16:9",
+                "9:16",
+                "4:3",
+                "3:4",
+                "1:1",
+                "21:9"
+              ],
+              "defaultRatio": "adaptive",
+              "resolutions": [
+                "480p",
+                "720p",
+                "1080p"
+              ],
+              "defaultResolution": "720p"
+            }
+          },
+          {
+            "id": "minimax-h3",
+            "label": "MiniMax H3 / Max / Lite（4–15s · 768p/1080p/2k · 带音轨）",
+            "matches": [
+              "minimax-h3"
+            ],
+            "video": {
+              "duration": {
+                "selection": "range",
+                "min": 4,
+                "max": 15,
+                "step": 1,
+                "values": [],
+                "default": 5
+              },
+              "ratios": [
+                "16:9",
+                "9:16",
+                "1:1",
+                "4:3",
+                "3:4"
+              ],
+              "defaultRatio": "16:9",
+              "resolutions": [
+                "480p",
+                "768p",
+                "1080p",
+                "2k"
+              ],
+              "defaultResolution": "768p"
+            }
+          },
+          {
+            "id": "minimax-hailuo",
+            "label": "MiniMax Hailuo 2.3 / 02（5–10s · 768p/1080p）",
+            "matches": [
+              "minimax-hailuo",
+              "hailuo"
+            ],
+            "video": {
+              "duration": {
+                "selection": "list",
+                "values": [
+                  6,
+                  10
+                ],
+                "default": 6
+              },
+              "ratios": [
+                "16:9",
+                "9:16",
+                "1:1"
+              ],
+              "defaultRatio": "16:9",
+              "resolutions": [
+                "768p",
+                "1080p"
+              ],
+              "defaultResolution": "768p"
+            }
+          },
+          {
+            "id": "wan3-video",
+            "label": "Wan 3.0 Video / Prime（2–30s · 480p/720p/1080p）",
+            "matches": [
+              "wan3.0",
+              "wan3-"
+            ],
+            "video": {
+              "duration": {
+                "selection": "range",
+                "min": 2,
+                "max": 30,
+                "step": 1,
+                "values": [],
+                "default": 5
+              },
+              "ratios": [
+                "16:9",
+                "9:16",
+                "1:1",
+                "4:3",
+                "3:4"
+              ],
+              "defaultRatio": "16:9",
+              "resolutions": [
+                "480p",
+                "720p",
+                "1080p"
+              ],
+              "defaultResolution": "720p"
+            }
+          },
+          {
+            "id": "happyhorse-kling",
+            "label": "HappyHorse 1.1 / Kling Video O1（3–15s · 720p/1080p）",
+            "matches": [
+              "happyhorse",
+              "kling-video"
+            ],
+            "video": {
+              "duration": {
+                "selection": "range",
+                "min": 3,
+                "max": 15,
+                "step": 1,
+                "values": [],
+                "default": 5
+              },
+              "ratios": [
+                "16:9",
+                "9:16",
+                "1:1"
+              ],
+              "defaultRatio": "16:9",
+              "resolutions": [
+                "720p",
+                "1080p"
+              ],
+              "defaultResolution": "720p"
+            }
+          }
+        ],
+        "create": {
+          "method": "POST",
+          "path": "/v1/videos/generations",
+          "contentType": "application/json",
+          "body": {
+            "model": {
+              "$ref": "request.model"
+            },
+            "prompt": {
+              "$omitEmpty": {
+                "$ref": "request.prompt"
+              }
+            },
+            "duration": {
+              "$omitEmpty": {
+                "$toInt": {
+                  "$ref": "request.duration"
+                }
+              }
+            },
+            "aspect_ratio": {
+              "$omitEmpty": {
+                "$ref": "request.aspectRatio"
+              }
+            },
+            "resolution": {
+              "$omitEmpty": {
+                "$lower": {
+                  "$ref": "request.resolution"
+                }
+              }
+            },
+            "image_urls": {
+              "$omitEmpty": {
+                "$map": {
+                  "from": {
+                    "$sortByOrder": {
+                      "$ref": "request.images"
+                    }
+                  },
+                  "as": "media",
+                  "in": {
+                    "$ref": "media.value"
+                  }
+                }
+              }
+            },
+            "video_urls": {
+              "$omitEmpty": {
+                "$map": {
+                  "from": {
+                    "$sortByOrder": {
+                      "$ref": "request.videos"
+                    }
+                  },
+                  "as": "media",
+                  "in": {
+                    "$ref": "media.value"
+                  }
+                }
+              }
+            },
+            "audio_urls": {
+              "$omitEmpty": {
+                "$map": {
+                  "from": {
+                    "$sortByOrder": {
+                      "$ref": "request.audios"
+                    }
+                  },
+                  "as": "media",
+                  "in": {
+                    "$ref": "media.value"
+                  }
+                }
+              }
+            },
+            "watermark": {
+              "$omitEmpty": {
+                "$ref": "request.parameters.watermark"
+              }
+            }
+          }
+        },
+        "poll": {
+          "method": "GET",
+          "path": "/v1/tasks/{{taskId}}?language=zh",
+          "contentType": "application/json"
+        },
+        "response": {
+          "taskId": {
+            "$coalesce": [
+              {
+                "$ref": "response.data.0.task_id"
+              },
+              {
+                "$ref": "response.data.id"
+              },
+              {
+                "$ref": "response.task_id"
+              },
+              {
+                "$ref": "response.id"
+              },
+              {
+                "$ref": "taskId"
+              }
+            ]
+          },
+          "status": {
+            "$coalesce": [
+              {
+                "$ref": "response.data.status"
+              },
+              {
+                "$ref": "response.data.0.status"
+              },
+              {
+                "$ref": "response.status"
+              },
+              "pending"
+            ]
+          },
+          "message": {
+            "$coalesce": [
+              {
+                "$ref": "response.data.error.message"
+              },
+              {
+                "$ref": "response.error.message"
+              },
+              {
+                "$ref": "response.message"
+              }
+            ]
+          },
+          "videos": {
+            "$map": {
+              "from": {
+                "$ref": "response.data.result.videos"
+              },
+              "as": "item",
+              "in": {
+                "url": {
+                  "$coalesce": [
+                    {
+                      "$first": {
+                        "$ref": "item.url"
+                      }
+                    },
+                    {
+                      "$ref": "item.url"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "errorPaths": [
+            "error.code",
+            "data.error.code"
+          ],
+          "messagePaths": [
+            "error.message",
+            "data.error.message"
+          ],
+          "resultEphemeral": true
+        }
+      }
+    ]
+  }
+}

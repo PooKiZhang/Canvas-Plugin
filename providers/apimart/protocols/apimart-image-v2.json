@@ -1,0 +1,582 @@
+{
+  "apiVersion": "yingce.plugin/v2",
+  "id": "apimart-image-v2",
+  "name": "APImart 异步图像生成协议 (v2)",
+  "version": "2.0.0",
+  "author": "InUx 官方",
+  "description": "基于 APImart 统一异步图像协议（POST /v1/images/generations + GET /v1/tasks/{task_id}），支持 GPT-Image 2.6/2、Nano Banana 2.1/2/Pro/Lite、Seedream 5.5/5.0、Kling V4、MiniMax H3、Qwen Image 3.0、Wan 2.7、Grok Imagine 2.0 等全系列文生图与多图参考编辑。",
+  "documentation": "# APImart 异步图像生成协议 (v2)\n\n- 提交：`POST /v1/images/generations`\n- 轮询：`GET /v1/tasks/{task_id}?language=zh`\n- 鉴权：`Authorization: Bearer <API_KEY>`\n- 参考图：通过 `image_urls` 传入公网 URL 或 `data:image/...;base64,...`\n- 结果提取：`data.result.images[].url[]`",
+  "permissions": [
+    "generation.run",
+    "media.read"
+  ],
+  "configuration": {
+    "fields": [
+      {
+        "name": "apiKey",
+        "type": "secret",
+        "label": "APImart API Key",
+        "required": true
+      }
+    ]
+  },
+  "contributes": {
+    "providers": [
+      {
+        "id": "apimart-image-v2",
+        "label": "APImart 异步图像生成 (v2)",
+        "capabilities": [
+          "image"
+        ],
+        "scopes": [
+          "admin.system-channel",
+          "user.custom-channel",
+          "canvas",
+          "creation",
+          "agent"
+        ],
+        "baseUrl": "https://api.apimart.ai",
+        "requiresPublicMediaUrls": false,
+        "auth": {
+          "type": "bearer",
+          "field": "apiKey"
+        },
+        "parameters": [
+          {
+            "name": "model",
+            "type": "string",
+            "required": true,
+            "mapping": "model",
+            "description": "APImart 图像模型 ID（如 gpt-image-2.6-sunburst、gemini-nano-banana-2.1、seedream-5-5、kling-v4-image 等）。"
+          },
+          {
+            "name": "prompt",
+            "type": "string",
+            "required": true,
+            "mapping": "prompt",
+            "description": "图像生成或编辑提示词，支持中英文。"
+          },
+          {
+            "name": "images",
+            "type": "media[]",
+            "required": false,
+            "mapping": "image_urls",
+            "description": "参考图数组（支持 URL 与 Base64 Data URI 混填），传入后自动进入图生图/编辑模式。"
+          },
+          {
+            "name": "aspectRatio",
+            "label": "画幅比例",
+            "type": "string",
+            "required": false,
+            "mapping": "size",
+            "values": [
+              "auto",
+              "1:1",
+              "16:9",
+              "9:16",
+              "4:3",
+              "3:4",
+              "3:2",
+              "2:3",
+              "5:4",
+              "4:5",
+              "21:9",
+              "9:21",
+              "2:1",
+              "1:2"
+            ],
+            "default": "1:1",
+            "enabled": true,
+            "description": "输出画面比例（如 16:9、1:1、auto）或精确像素尺寸。"
+          },
+          {
+            "name": "resolution",
+            "label": "分辨率档位",
+            "type": "string",
+            "required": false,
+            "mapping": "resolution",
+            "values": [
+              "1k",
+              "2k",
+              "4k"
+            ],
+            "default": "2k",
+            "enabled": true,
+            "pricing": true,
+            "description": "输出分辨率档位（1k / 2k / 4k，具体档位以所选模型支持为准）。"
+          },
+          {
+            "name": "imageCount",
+            "label": "生成张数",
+            "type": "integer",
+            "required": false,
+            "mapping": "n",
+            "min": 1,
+            "max": 10,
+            "default": 1,
+            "enabled": true,
+            "description": "单次生成图片张数（纯整数）。"
+          }
+        ],
+        "editorDefaults": {
+          "image": {
+            "references": {
+              "promptMaxChars": 16000,
+              "maxImages": 14,
+              "maxImageBytes": 20971520,
+              "maskSupported": false
+            },
+            "ratios": [
+              "auto",
+              "1:1",
+              "16:9",
+              "9:16",
+              "4:3",
+              "3:4",
+              "3:2",
+              "2:3",
+              "5:4",
+              "4:5",
+              "21:9"
+            ],
+            "defaultRatio": "1:1",
+            "resolutions": [
+              "1k",
+              "2k",
+              "4k"
+            ],
+            "defaultResolution": "2k",
+            "operations": [
+              "text_to_image",
+              "image_to_image"
+            ]
+          }
+        },
+        "modelPresets": [
+          {
+            "id": "gpt-image-2.6",
+            "label": "GPT-Image 2.6（1K/2K/4K · 最多 16 张参考图）",
+            "matches": [
+              "gpt-image-2.6",
+              "gpt-image-2.5"
+            ],
+            "image": {
+              "references": {
+                "promptMaxChars": 16000,
+                "maxImages": 16,
+                "maxImageBytes": 20971520,
+                "maskSupported": false
+              },
+              "ratios": [
+                "auto",
+                "1:1",
+                "3:2",
+                "2:3",
+                "4:3",
+                "3:4",
+                "5:4",
+                "4:5",
+                "16:9",
+                "9:16",
+                "2:1",
+                "1:2",
+                "21:9",
+                "9:21"
+              ],
+              "defaultRatio": "1:1",
+              "resolutions": [
+                "1k",
+                "2k",
+                "4k"
+              ],
+              "defaultResolution": "2k"
+            }
+          },
+          {
+            "id": "gpt-image-2",
+            "label": "GPT-Image 2（1K/2K/4K · 最多 15 张参考图 · 15 种比例）",
+            "matches": [
+              "gpt-image-2"
+            ],
+            "image": {
+              "references": {
+                "promptMaxChars": 16000,
+                "maxImages": 15,
+                "maxImageBytes": 20971520,
+                "maskSupported": false
+              },
+              "ratios": [
+                "auto",
+                "1:1",
+                "3:2",
+                "2:3",
+                "4:3",
+                "3:4",
+                "5:4",
+                "4:5",
+                "16:9",
+                "9:16",
+                "2:1",
+                "1:2",
+                "21:9",
+                "9:21"
+              ],
+              "defaultRatio": "1:1",
+              "resolutions": [
+                "1k",
+                "2k",
+                "4k"
+              ],
+              "defaultResolution": "2k"
+            }
+          },
+          {
+            "id": "nano-banana-lite",
+            "label": "Nano Banana Lite（1K · 轻量高速 · 最多 14 张参考图）",
+            "matches": [
+              "lite-image",
+              "nano-banana-2-lite"
+            ],
+            "image": {
+              "references": {
+                "promptMaxChars": 16000,
+                "maxImages": 14,
+                "maxImageBytes": 20971520,
+                "maskSupported": false
+              },
+              "ratios": [
+                "auto",
+                "1:1",
+                "16:9",
+                "9:16",
+                "4:3",
+                "3:4",
+                "3:2",
+                "2:3",
+                "5:4",
+                "4:5",
+                "21:9"
+              ],
+              "defaultRatio": "1:1",
+              "resolutions": [
+                "1k"
+              ],
+              "defaultResolution": "1k"
+            }
+          },
+          {
+            "id": "nano-banana",
+            "label": "Nano Banana 2.1 / 2 / Pro（1K/2K/4K · 最多 14 张参考图）",
+            "matches": [
+              "nano-banana",
+              "flash-image",
+              "pro-image"
+            ],
+            "image": {
+              "references": {
+                "promptMaxChars": 16000,
+                "maxImages": 14,
+                "maxImageBytes": 20971520,
+                "maskSupported": false
+              },
+              "ratios": [
+                "auto",
+                "1:1",
+                "16:9",
+                "9:16",
+                "4:3",
+                "3:4",
+                "3:2",
+                "2:3",
+                "5:4",
+                "4:5",
+                "21:9"
+              ],
+              "defaultRatio": "1:1",
+              "resolutions": [
+                "1k",
+                "2k",
+                "4k"
+              ],
+              "defaultResolution": "2k"
+            }
+          },
+          {
+            "id": "seedream-5",
+            "label": "Seedream 5.5 / 5.0（1K/2K/4K · 最多 10 张参考图）",
+            "matches": [
+              "seedream"
+            ],
+            "image": {
+              "references": {
+                "promptMaxChars": 16000,
+                "maxImages": 10,
+                "maxImageBytes": 20971520,
+                "maskSupported": false
+              },
+              "ratios": [
+                "auto",
+                "1:1",
+                "16:9",
+                "9:16",
+                "4:3",
+                "3:4",
+                "3:2",
+                "2:3",
+                "21:9"
+              ],
+              "defaultRatio": "1:1",
+              "resolutions": [
+                "1k",
+                "2k",
+                "4k"
+              ],
+              "defaultResolution": "2k"
+            }
+          },
+          {
+            "id": "kling-v4-image",
+            "label": "Kling V4 Image（2K/4K/8K · 最多 10 张参考图 · 1-9 张）",
+            "matches": [
+              "kling-v4-image",
+              "kling-image"
+            ],
+            "image": {
+              "references": {
+                "promptMaxChars": 16000,
+                "maxImages": 10,
+                "maxImageBytes": 20971520,
+                "maskSupported": false
+              },
+              "ratios": [
+                "auto",
+                "1:1",
+                "16:9",
+                "9:16",
+                "4:3",
+                "3:4",
+                "3:2",
+                "2:3",
+                "21:9"
+              ],
+              "defaultRatio": "1:1",
+              "resolutions": [
+                "2k",
+                "4k",
+                "8k"
+              ],
+              "defaultResolution": "2k"
+            }
+          },
+          {
+            "id": "minimax-h3-image",
+            "label": "MiniMax H3 Image（1K/2K/4K · 最多 16 张参考图 · 1-10 张）",
+            "matches": [
+              "minimax-h3-image"
+            ],
+            "image": {
+              "references": {
+                "promptMaxChars": 16000,
+                "maxImages": 16,
+                "maxImageBytes": 20971520,
+                "maskSupported": false
+              },
+              "ratios": [
+                "auto",
+                "1:1",
+                "16:9",
+                "9:16",
+                "4:3",
+                "3:4",
+                "3:2",
+                "2:3",
+                "21:9"
+              ],
+              "defaultRatio": "1:1",
+              "resolutions": [
+                "1k",
+                "2k",
+                "4k"
+              ],
+              "defaultResolution": "2k"
+            }
+          },
+          {
+            "id": "qwen-wan-grok-image",
+            "label": "Qwen 3.0 / Wan 2.7 / Grok 2.0 图像（1K/2K/4K）",
+            "matches": [
+              "qwen-image",
+              "wan2.7-image",
+              "grok-imagine",
+              "z-image"
+            ],
+            "image": {
+              "references": {
+                "promptMaxChars": 16000,
+                "maxImages": 10,
+                "maxImageBytes": 20971520,
+                "maskSupported": false
+              },
+              "ratios": [
+                "auto",
+                "1:1",
+                "16:9",
+                "9:16",
+                "4:3",
+                "3:4",
+                "3:2",
+                "2:3",
+                "21:9"
+              ],
+              "defaultRatio": "1:1",
+              "resolutions": [
+                "1k",
+                "2k",
+                "4k"
+              ],
+              "defaultResolution": "2k"
+            }
+          }
+        ],
+        "create": {
+          "method": "POST",
+          "path": "/v1/images/generations",
+          "contentType": "application/json",
+          "body": {
+            "model": {
+              "$ref": "request.model"
+            },
+            "prompt": {
+              "$omitEmpty": {
+                "$ref": "request.prompt"
+              }
+            },
+            "n": {
+              "$omitEmpty": {
+                "$toInt": {
+                  "$ref": "request.imageCount"
+                }
+              }
+            },
+            "size": {
+              "$omitEmpty": {
+                "$coalesce": [
+                  {
+                    "$ref": "request.aspectRatio"
+                  },
+                  {
+                    "$ref": "request.size"
+                  }
+                ]
+              }
+            },
+            "resolution": {
+              "$omitEmpty": {
+                "$lower": {
+                  "$ref": "request.resolution"
+                }
+              }
+            },
+            "image_urls": {
+              "$omitEmpty": {
+                "$map": {
+                  "from": {
+                    "$ref": "request.images"
+                  },
+                  "as": "media",
+                  "in": {
+                    "$ref": "media.value"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "poll": {
+          "method": "GET",
+          "path": "/v1/tasks/{{taskId}}?language=zh",
+          "contentType": "application/json"
+        },
+        "response": {
+          "taskId": {
+            "$coalesce": [
+              {
+                "$ref": "response.data.0.task_id"
+              },
+              {
+                "$ref": "response.data.id"
+              },
+              {
+                "$ref": "response.task_id"
+              },
+              {
+                "$ref": "response.id"
+              },
+              {
+                "$ref": "taskId"
+              }
+            ]
+          },
+          "status": {
+            "$coalesce": [
+              {
+                "$ref": "response.data.status"
+              },
+              {
+                "$ref": "response.data.0.status"
+              },
+              {
+                "$ref": "response.status"
+              },
+              "pending"
+            ]
+          },
+          "message": {
+            "$coalesce": [
+              {
+                "$ref": "response.data.error.message"
+              },
+              {
+                "$ref": "response.error.message"
+              },
+              {
+                "$ref": "response.message"
+              }
+            ]
+          },
+          "images": {
+            "$map": {
+              "from": {
+                "$ref": "response.data.result.images"
+              },
+              "as": "item",
+              "in": {
+                "url": {
+                  "$coalesce": [
+                    {
+                      "$first": {
+                        "$ref": "item.url"
+                      }
+                    },
+                    {
+                      "$ref": "item.url"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "errorPaths": [
+            "error.code",
+            "data.error.code"
+          ],
+          "messagePaths": [
+            "error.message",
+            "data.error.message"
+          ],
+          "resultEphemeral": true
+        }
+      }
+    ]
+  }
+}

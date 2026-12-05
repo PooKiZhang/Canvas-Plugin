@@ -2,7 +2,7 @@
   "registryVersion": 1,
   "name": "InUX Canvas 官方插件与技能商城",
   "repo": "PooKiZhang/Canvas-Plugin",
-  "updatedAt": "2026-12-05T14:14:00Z",
+  "updatedAt": "2026-12-05T14:36:00Z",
   "items": [
     {
       "id": "volcengine-ark",
@@ -25,7 +25,7 @@
       "id": "apimart",
       "kind": "provider",
       "name": "APImart",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "author": "InUx 官方",
       "icon": "generic",
       "description": "一站式聚合多厂商旗舰模型：支持 OpenAI、Claude、Gemini、DeepSeek、Qwen 文本对话，以及 GPT-Image、Nano Banana、Seedream、Kling、Seedance、MiniMax H3、Wan 3.0 等异步图像与视频生成。只需填写 API Key 即可自动拉取并适配。",
@@ -36,7 +36,7 @@
       ],
       "path": "providers/apimart",
       "manifestPath": "providers/apimart/provider-plugin.json",
-      "releaseNotes": "首版上线：覆盖 OpenAI/Claude/Gemini/DeepSeek/Qwen 文本协议与 APImart 异步图像/视频协议（apimart-images / apimart-videos），内置 36 个官方模型预设。"
+      "releaseNotes": "v1.1.0：随插件打包专属声明式协议（apimart-image-v2 / apimart-video-v2），并将全部文本协议对齐为新版 reference 协议 ID（chat-completion / claude-api / openai-response / reference:gemini-generate-content）。"
     },
     {
       "id": "storyboard-director",
