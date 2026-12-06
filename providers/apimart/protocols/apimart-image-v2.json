@@ -2,7 +2,7 @@
   "apiVersion": "yingce.plugin/v2",
   "id": "apimart-image-v2",
   "name": "APImart 异步图像生成协议 (v2)",
-  "version": "2.0.2",
+  "version": "2.0.3",
   "author": "InUx 官方",
   "description": "基于 APImart 统一异步图像协议（POST /v1/images/generations + GET /v1/tasks/{task_id}），支持 GPT-Image 2.6/2、Nano Banana 2.1/2/Pro/Lite、Seedream 5.5/5.0、Kling V4、MiniMax H3、Qwen Image 3.0、Wan 2.7、Grok Imagine 2.0 等全系列文生图与多图参考编辑。",
   "documentation": "# APImart 异步图像生成协议 (v2)\n\n- 提交：`POST /v1/images/generations`\n- 轮询：`GET /v1/tasks/{task_id}?language=zh`\n- 鉴权：`Authorization: Bearer <API_KEY>`\n- 参考图：通过 `image_urls` 传入公网 URL 或 `data:image/...;base64,...`\n- 结果提取：`data.result.images[].url[]`",
@@ -1022,7 +1022,7 @@
           },
           {
             "id": "gpt-image-2",
-            "label": "GPT-Image 2（1K/2K/4K · 15 种比例 · 最多 15 张参考图）",
+            "label": "GPT-Image 2（1K/2K/4K · 15 种比例 · 最多 15 张参考图 · 支持 Mask 遮罩）",
             "matches": [
               "gpt-image-2"
             ],
@@ -1031,7 +1031,7 @@
                 "promptMaxChars": 16000,
                 "maxImages": 15,
                 "maxImageBytes": 20971520,
-                "maskSupported": false
+                "maskSupported": true
               },
               "size": {
                 "parameter": "aspect_ratio",
@@ -2743,11 +2743,52 @@
               "$omitEmpty": {
                 "$map": {
                   "from": {
-                    "$ref": "request.images"
+                    "$filter": {
+                      "from": {
+                        "$ref": "request.images"
+                      },
+                      "as": "media",
+                      "where": {
+                        "$ne": [
+                          {
+                            "$ref": "media.role"
+                          },
+                          "mask"
+                        ]
+                      }
+                    }
                   },
                   "as": "media",
                   "in": {
                     "$ref": "media.value"
+                  }
+                }
+              }
+            },
+            "mask_url": {
+              "$omitEmpty": {
+                "$first": {
+                  "$map": {
+                    "from": {
+                      "$filter": {
+                        "from": {
+                          "$ref": "request.images"
+                        },
+                        "as": "media",
+                        "where": {
+                          "$eq": [
+                            {
+                              "$ref": "media.role"
+                            },
+                            "mask"
+                          ]
+                        }
+                      }
+                    },
+                    "as": "media",
+                    "in": {
+                      "$ref": "media.value"
+                    }
                   }
                 }
               }
