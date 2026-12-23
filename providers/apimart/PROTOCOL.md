@@ -1,6 +1,6 @@
 # APImart 客户端协议适配说明
 
-本文件供 InUX Canvas 客户端实现 `apimart` 渠道所需的协议适配器参考（对应 [provider-plugin.json](provider-plugin.json) 中的 `apimart-images` 与 `apimart-videos`）。
+本文件供 InUX Canvas 客户端实现 `apimart` 渠道所需的协议适配器参考（对应 [provider-plugin.json](provider-plugin.json) 中的 `apimart-image-v2` 与 `apimart-video-v2`）。
 
 ## 1. 通用约定
 
@@ -19,7 +19,7 @@
 | GPT-6 / GPT-5.2 Pro / Qwen 3.8 Max | `openai-responses` | `POST /v1/responses` | `qwen3.8-max` 的内置工具仅在 `/v1/responses` 可用 |
 | 其余文本模型（GPT-5、DeepSeek 等） | `openai-chat-completions` | `POST /v1/chat/completions` | **注意**：`/v1/chat/completions` 不传 `stream` 时默认为流式，客户端请求时务必显式传 `stream: true/false` |
 
-## 3. 图像异步协议（`apimart-images`）
+## 3. 图像异步协议（`apimart-image-v2`）
 
 ### 提交任务
 - **请求**：`POST /v1/images/generations`
@@ -50,7 +50,21 @@
 - **失败取错路径**：`data.error.message`（传 `language=zh` 可返回中文错误）
 - **注意点**：不返回 `b64_json`，结果链接有过期时间（通常 24~72 小时），客户端应及时下载缓存。
 
-## 4. 视频异步协议（`apimart-videos`）
+## 4. 视频异步协议（`apimart-video-v2`）
+
+### 上传本地参考素材
+
+使用协议默认发送方式时，用户发起视频生成后，客户端将本地和内嵌的参考素材逐个上传到 APImart。已有公网链接直接传给模型。请确认素材适合通过公网链接访问，并保留原件。
+
+| 参考素材 | 上传路径 | 支持格式 | 默认单文件上限 | 生成参数 |
+| --- | --- | --- | --- | --- |
+| 图片 | `/v1/uploads/images` | JPEG、PNG、GIF、WebP | 30 MB | `image_urls` |
+| 视频 | `/v1/uploads/videos` | MP4、MOV、WebM | 50 MB | `video_urls` |
+| 音频 | `/v1/uploads/audios` | MP3、WAV、M4A | 15 MB | `audio_urls` |
+
+- 每次上传用 `POST` 发送一个带文件名的 `file` 表单文件，地址中显式附加 `?retention_days=3`。从响应顶层读取 `url`，无需轮询。任一上传失败时不提交生成任务。
+- 账户余额须大于零。三类素材共享账户免费额度，启用超额付费后可能产生费用。重复生成可能重复上传，具体价格以 [APImart 控制台](https://apimart.ai/overview) 为准。
+- 临时链接到期时间以 `expires_at` 为准。模型另有参考类型、数量和时长限制。
 
 ### 提交任务
 - **请求**：`POST /v1/videos/generations`

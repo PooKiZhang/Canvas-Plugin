@@ -2,10 +2,10 @@
   "apiVersion": "yingce.plugin/v2",
   "id": "apimart-video-v2",
   "name": "APImart 异步视频生成协议 (v2)",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "author": "InUx 官方",
   "description": "基于 APImart 统一异步视频协议（POST /v1/videos/generations + GET /v1/tasks/{task_id}），支持 Seedance 2.5/2.0、MiniMax H3/Max/Lite/Hailuo 2.3、Wan 3.0/Prime、HappyHorse 1.1、Kling Video O1 等文生、图生、首尾帧与多模态参考视频生成。",
-  "documentation": "# APImart 异步视频生成协议 (v2)\n\n- 提交：`POST /v1/videos/generations`\n- 轮询：`GET /v1/tasks/{task_id}?language=zh`\n- 鉴权：`Authorization: Bearer <API_KEY>`\n- 参考素材：支持 `image_urls`、`video_urls`、`audio_urls`\n- 结果提取：`data.result.videos[].url[]`",
+  "documentation": "# APImart 异步视频生成协议 (v2)\n\n- 提交：`POST /v1/videos/generations`\n- 轮询：`GET /v1/tasks/{task_id}?language=zh`\n- 鉴权：`Authorization: Bearer <API_KEY>`\n- 参考素材：支持 `image_urls`、`video_urls`、`audio_urls`\n- 结果提取：`data.result.videos[].url[]`\n\n## 参考素材上传\n\n使用协议默认发送方式时，开始生成后，本地及内嵌素材会上传至 APImart 并获得临时公网链接。已有公网链接直接使用。请勿上传不适合公开访问的素材。\n\n- 图片支持 JPEG、PNG、GIF、WebP，默认上限 30 MB。\n- 视频支持 MP4、MOV、WebM，默认上限 50 MB。\n- 音频支持 MP3、WAV、M4A，默认上限 15 MB。\n- 使用 3 天保存档。账户余额须大于零，三类素材共享免费额度。启用超额付费后可能产生费用，重复生成可能重复上传。具体限制及收费以 APImart 控制台为准。\n- 可用参考类型、数量及时长取决于所选模型。请保留本地原件。",
   "permissions": [
     "generation.run",
     "media.read"
@@ -364,6 +364,222 @@
             }
           }
         ],
+        "upload": {
+          "kinds": [
+            "image",
+            "video",
+            "audio"
+          ],
+          "onlyInlineOrLocal": true,
+          "method": "POST",
+          "path": "/v1/uploads/{{media.kind}}s",
+          "contentType": "multipart/form-data",
+          "files": [
+            {
+              "name": "file",
+              "source": {
+                "$ref": "media"
+              },
+              "filename": {
+                "$switch": {
+                  "cases": [
+                    {
+                      "when": {
+                        "$in": [
+                          {
+                            "$ref": "media.mimeType"
+                          },
+                          [
+                            "image/jpeg",
+                            "image/jpg"
+                          ]
+                        ]
+                      },
+                      "then": "reference.jpg"
+                    },
+                    {
+                      "when": {
+                        "$eq": [
+                          {
+                            "$ref": "media.mimeType"
+                          },
+                          "image/png"
+                        ]
+                      },
+                      "then": "reference.png"
+                    },
+                    {
+                      "when": {
+                        "$eq": [
+                          {
+                            "$ref": "media.mimeType"
+                          },
+                          "image/gif"
+                        ]
+                      },
+                      "then": "reference.gif"
+                    },
+                    {
+                      "when": {
+                        "$eq": [
+                          {
+                            "$ref": "media.mimeType"
+                          },
+                          "image/webp"
+                        ]
+                      },
+                      "then": "reference.webp"
+                    },
+                    {
+                      "when": {
+                        "$eq": [
+                          {
+                            "$ref": "media.mimeType"
+                          },
+                          "video/mp4"
+                        ]
+                      },
+                      "then": "reference.mp4"
+                    },
+                    {
+                      "when": {
+                        "$in": [
+                          {
+                            "$ref": "media.mimeType"
+                          },
+                          [
+                            "video/quicktime",
+                            "video/mov"
+                          ]
+                        ]
+                      },
+                      "then": "reference.mov"
+                    },
+                    {
+                      "when": {
+                        "$eq": [
+                          {
+                            "$ref": "media.mimeType"
+                          },
+                          "video/webm"
+                        ]
+                      },
+                      "then": "reference.webm"
+                    },
+                    {
+                      "when": {
+                        "$in": [
+                          {
+                            "$ref": "media.mimeType"
+                          },
+                          [
+                            "audio/mpeg",
+                            "audio/mp3"
+                          ]
+                        ]
+                      },
+                      "then": "reference.mp3"
+                    },
+                    {
+                      "when": {
+                        "$in": [
+                          {
+                            "$ref": "media.mimeType"
+                          },
+                          [
+                            "audio/wav",
+                            "audio/x-wav",
+                            "audio/wave"
+                          ]
+                        ]
+                      },
+                      "then": "reference.wav"
+                    },
+                    {
+                      "when": {
+                        "$in": [
+                          {
+                            "$ref": "media.mimeType"
+                          },
+                          [
+                            "audio/mp4",
+                            "audio/mp4a-latm",
+                            "audio/x-m4a",
+                            "audio/m4a"
+                          ]
+                        ]
+                      },
+                      "then": "reference.m4a"
+                    }
+                  ],
+                  "default": "reference.bin"
+                }
+              },
+              "mimeType": {
+                "$switch": {
+                  "cases": [
+                    {
+                      "when": {
+                        "$in": [
+                          {
+                            "$ref": "media.mimeType"
+                          },
+                          [
+                            "audio/mp4",
+                            "audio/mp4a-latm",
+                            "audio/x-m4a",
+                            "audio/m4a"
+                          ]
+                        ]
+                      },
+                      "then": "audio/mp4"
+                    },
+                    {
+                      "when": {
+                        "$in": [
+                          {
+                            "$ref": "media.mimeType"
+                          },
+                          [
+                            "audio/wav",
+                            "audio/x-wav",
+                            "audio/wave"
+                          ]
+                        ]
+                      },
+                      "then": "audio/wav"
+                    }
+                  ],
+                  "default": {
+                    "$ref": "media.mimeType"
+                  }
+                }
+              }
+            }
+          ],
+          "id": {
+            "$coalesce": [
+              {
+                "$ref": "response.url"
+              },
+              {
+                "$ref": "response.data.url"
+              },
+              {
+                "$ref": "response.data.0.url"
+              },
+              {
+                "$ref": "response.data.image_url"
+              },
+              {
+                "$ref": "response.image_url"
+              }
+            ]
+          },
+          "query": {
+            "retention_days": "3"
+          }
+        },
         "create": {
           "method": "POST",
           "path": "/v1/videos/generations",
@@ -406,7 +622,14 @@
                   },
                   "as": "media",
                   "in": {
-                    "$ref": "media.value"
+                    "$coalesce": [
+                      {
+                        "$ref": "media.uploadId"
+                      },
+                      {
+                        "$ref": "media.value"
+                      }
+                    ]
                   }
                 }
               }
@@ -421,7 +644,14 @@
                   },
                   "as": "media",
                   "in": {
-                    "$ref": "media.value"
+                    "$coalesce": [
+                      {
+                        "$ref": "media.uploadId"
+                      },
+                      {
+                        "$ref": "media.value"
+                      }
+                    ]
                   }
                 }
               }
@@ -436,7 +666,14 @@
                   },
                   "as": "media",
                   "in": {
-                    "$ref": "media.value"
+                    "$coalesce": [
+                      {
+                        "$ref": "media.uploadId"
+                      },
+                      {
+                        "$ref": "media.value"
+                      }
+                    ]
                   }
                 }
               }
