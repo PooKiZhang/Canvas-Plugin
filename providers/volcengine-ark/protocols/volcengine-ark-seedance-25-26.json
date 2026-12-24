@@ -1,0 +1,585 @@
+{
+  "apiVersion": "yingce.plugin/v2",
+  "id": "volcengine-ark-seedance-25-26",
+  "name": "火山方舟 Seedance 2.6 / 2.5 视频生成协议",
+  "version": "1.0.0",
+  "author": "InUx 官方",
+  "description": "适用于 Seedance 2.6、2.5 及各自的 Flash 版，支持文生视频、首帧、首尾帧、全模态参考、编辑和延长。",
+  "documentation": "# Seedance 2.6 / 2.5 使用说明\n\n- 默认 720p，开启智能时长。指定 4–30 秒时请先关闭智能时长。首帧与首尾帧会沿用首帧画幅。\n- 全模态参考可单独使用音频，也可组合图片、视频和音频。参考视频需使用公网链接，视频、音频各自总时长最多 30 秒。\n- 选择 auto 可由模型判断任务。明确编辑时选 edit，写明修改内容，提供 4–30 秒原片，画幅和时长跟随原片。向前或向后延长时选 extend，画幅跟随原片，可指定生成时长。\n- 默认输出 MP4，可选择 MOV 或返回尾帧。只有 2.5 标准版支持 480p 样片。请及时保存结果，方舟视频链接有效期 24 小时。\n\n[方舟官方教程](https://ark.volcengine.com/docs/seedance-2-5-and-2-6)",
+  "permissions": ["generation.run", "media.read"],
+  "configuration": { "fields": [{ "name": "apiKey", "type": "secret", "label": "火山方舟 API Key", "required": true }] },
+  "contributes": {
+    "providers": [
+      {
+        "id": "volcengine-ark-seedance-25-26",
+        "label": "火山方舟 Seedance 2.6 / 2.5 视频生成",
+        "capabilities": ["video"],
+        "scopes": ["admin.system-channel", "user.custom-channel", "canvas", "creation", "agent"],
+        "baseUrl": "https://ark.cn-beijing.volces.com",
+        "requiresPublicMediaUrls": false,
+        "publicMediaKinds": ["video"],
+        "auth": { "type": "bearer", "field": "apiKey" },
+        "parameters": [
+          {
+            "name": "aspectRatio",
+            "label": "画幅比例",
+            "type": "string",
+            "binding": "aspect_ratio",
+            "enabled": true,
+            "default": "adaptive",
+            "values": ["adaptive", "16:9", "4:3", "1:1", "3:4", "9:16", "21:9"],
+            "description": "首帧、首尾帧、编辑和延长自动沿用素材的画幅。"
+          },
+          {
+            "name": "resolution",
+            "label": "分辨率",
+            "type": "string",
+            "binding": "resolution",
+            "enabled": true,
+            "default": "720p",
+            "values": ["480p", "720p", "1080p", "4k"]
+          },
+          {
+            "name": "duration",
+            "label": "视频时长（秒）",
+            "type": "integer",
+            "binding": "duration",
+            "enabled": true,
+            "default": 5,
+            "min": 4,
+            "max": 30,
+            "step": 1,
+            "description": "关闭智能时长后生效。编辑视频时沿用原片时长。"
+          },
+          {
+            "name": "auto_duration",
+            "label": "智能时长",
+            "type": "boolean",
+            "binding": "providerOptions.volcengine-ark-seedance-25-26.auto_duration",
+            "enabled": true,
+            "default": true,
+            "description": "开启后由模型决定时长，关闭后使用指定秒数。"
+          },
+          {
+            "name": "generateAudio",
+            "label": "生成同步音频",
+            "type": "boolean",
+            "binding": "generate_audio",
+            "enabled": true,
+            "default": true
+          },
+          {
+            "name": "watermark",
+            "label": "AI 水印",
+            "type": "boolean",
+            "binding": "watermark",
+            "enabled": true,
+            "default": false
+          },
+          {
+            "name": "omni_reference_task_type",
+            "label": "全模态参考任务",
+            "type": "string",
+            "binding": "providerOptions.volcengine-ark-seedance-25-26.omni_reference_task_type",
+            "enabled": true,
+            "default": "auto",
+            "values": ["auto", "reference", "edit", "extend"],
+            "description": "auto 自动判断，reference 参考生成，edit 编辑，extend 延长。编辑和延长需提供参考视频并在提示词中写明意图。"
+          },
+          {
+            "name": "output_format",
+            "label": "输出格式",
+            "type": "string",
+            "binding": "providerOptions.volcengine-ark-seedance-25-26.output_format",
+            "enabled": true,
+            "default": "mp4",
+            "values": ["mp4", "mov"],
+            "description": "MP4 适合日常播放，MOV 适合后期调色，部分播放器无法播放。"
+          },
+          {
+            "name": "return_last_frame",
+            "label": "返回尾帧",
+            "type": "boolean",
+            "binding": "providerOptions.volcengine-ark-seedance-25-26.return_last_frame",
+            "enabled": true,
+            "default": false
+          },
+          {
+            "name": "draft",
+            "label": "样片预览（仅 480p）",
+            "type": "boolean",
+            "binding": "providerOptions.volcengine-ark-seedance-25-26.draft",
+            "enabled": false,
+            "default": false,
+            "description": "仅 2.5 标准版可用。样片单独计费，画布暂不支持样片转成片。"
+          },
+          {
+            "name": "web_search",
+            "label": "联网搜索增强",
+            "type": "boolean",
+            "binding": "providerOptions.volcengine-ark-seedance-25-26.web_search",
+            "enabled": false,
+            "default": false
+          },
+          {
+            "name": "priority",
+            "label": "任务优先级",
+            "type": "integer",
+            "binding": "providerOptions.volcengine-ark-seedance-25-26.priority",
+            "enabled": false,
+            "min": 0,
+            "max": 9,
+            "step": 1
+          },
+          {
+            "name": "execution_expires_after",
+            "label": "任务超时（秒）",
+            "type": "integer",
+            "binding": "providerOptions.volcengine-ark-seedance-25-26.execution_expires_after",
+            "enabled": false,
+            "min": 3600,
+            "max": 259200,
+            "step": 3600
+          }
+        ],
+        "editorDefaults": {
+          "video": {
+            "references": {
+              "promptMaxChars": 12000,
+              "minImages": 0,
+              "maxImages": 30,
+              "maxImageBytes": 31457279,
+              "maxVideos": 10,
+              "maxVideoBytes": 209715200,
+              "maxVideoDurationSeconds": 30,
+              "maxAudios": 10,
+              "maxAudioBytes": 15728640,
+              "maxAudioDurationSeconds": 30
+            },
+            "duration": { "selection": "range", "min": 4, "max": 30, "step": 1, "values": [], "default": 5 },
+            "durationSupported": true,
+            "ratios": ["adaptive", "16:9", "4:3", "1:1", "3:4", "9:16", "21:9"],
+            "defaultRatio": "adaptive",
+            "resolutions": ["480p", "720p", "1080p", "4k"],
+            "defaultResolution": "720p",
+            "operations": ["omni_reference", "first_last_frame", "image_to_video", "text_to_video"],
+            "defaultOperation": "omni_reference",
+            "generateAudio": { "supported": true, "default": true },
+            "watermark": { "supported": true, "default": false },
+            "combinations": []
+          }
+        },
+        "modelPresets": [
+          {
+            "id": "seedance-2.6-flash",
+            "label": "Seedance 2.6 Flash（480p / 720p / 1080p）",
+            "matches": ["seedance-2-6-flash", "seedance-2.6-flash"],
+            "video": {
+              "references": {
+                "promptMaxChars": 12000,
+                "minImages": 0,
+                "maxImages": 10,
+                "maxImageBytes": 31457279,
+                "maxVideos": 5,
+                "maxVideoBytes": 209715200,
+                "maxVideoDurationSeconds": 30,
+                "maxAudios": 5,
+                "maxAudioBytes": 15728640,
+                "maxAudioDurationSeconds": 30
+              },
+              "duration": { "selection": "range", "min": 4, "max": 30, "step": 1, "values": [], "default": 5 },
+              "durationSupported": true,
+              "ratios": ["adaptive", "16:9", "4:3", "1:1", "3:4", "9:16", "21:9"],
+              "defaultRatio": "adaptive",
+              "resolutions": ["480p", "720p", "1080p"],
+              "defaultResolution": "720p",
+              "operations": ["omni_reference", "first_last_frame", "image_to_video", "text_to_video"],
+              "defaultOperation": "omni_reference",
+              "generateAudio": { "supported": true, "default": true },
+              "watermark": { "supported": true, "default": false },
+              "combinations": []
+            },
+            "parameterOverrides": { "draft": { "enabled": false }, "web_search": { "enabled": false } }
+          },
+          {
+            "id": "seedance-2.6",
+            "label": "Seedance 2.6（720p / 1080p / 4k）",
+            "matches": ["seedance-2-6", "seedance-2.6"],
+            "video": {
+              "references": {
+                "promptMaxChars": 12000,
+                "minImages": 0,
+                "maxImages": 30,
+                "maxImageBytes": 31457279,
+                "maxVideos": 10,
+                "maxVideoBytes": 209715200,
+                "maxVideoDurationSeconds": 30,
+                "maxAudios": 10,
+                "maxAudioBytes": 15728640,
+                "maxAudioDurationSeconds": 30
+              },
+              "duration": { "selection": "range", "min": 4, "max": 30, "step": 1, "values": [], "default": 5 },
+              "durationSupported": true,
+              "ratios": ["adaptive", "16:9", "4:3", "1:1", "3:4", "9:16", "21:9"],
+              "defaultRatio": "adaptive",
+              "resolutions": ["720p", "1080p", "4k"],
+              "defaultResolution": "720p",
+              "operations": ["omni_reference", "first_last_frame", "image_to_video", "text_to_video"],
+              "defaultOperation": "omni_reference",
+              "generateAudio": { "supported": true, "default": true },
+              "watermark": { "supported": true, "default": false },
+              "combinations": []
+            },
+            "parameterOverrides": { "draft": { "enabled": false }, "web_search": { "enabled": false } }
+          },
+          {
+            "id": "seedance-2.5-flash",
+            "label": "Seedance 2.5 Flash（480p / 720p）",
+            "matches": ["seedance-2-5-flash", "seedance-2.5-flash"],
+            "video": {
+              "references": {
+                "promptMaxChars": 12000,
+                "minImages": 0,
+                "maxImages": 10,
+                "maxImageBytes": 31457279,
+                "maxVideos": 5,
+                "maxVideoBytes": 209715200,
+                "maxVideoDurationSeconds": 30,
+                "maxAudios": 5,
+                "maxAudioBytes": 15728640,
+                "maxAudioDurationSeconds": 30
+              },
+              "duration": { "selection": "range", "min": 4, "max": 30, "step": 1, "values": [], "default": 5 },
+              "durationSupported": true,
+              "ratios": ["adaptive", "16:9", "4:3", "1:1", "3:4", "9:16", "21:9"],
+              "defaultRatio": "adaptive",
+              "resolutions": ["480p", "720p"],
+              "defaultResolution": "720p",
+              "operations": ["omni_reference", "first_last_frame", "image_to_video", "text_to_video"],
+              "defaultOperation": "omni_reference",
+              "generateAudio": { "supported": true, "default": true },
+              "watermark": { "supported": true, "default": false },
+              "combinations": []
+            },
+            "parameterOverrides": { "draft": { "enabled": false }, "web_search": { "enabled": true } }
+          },
+          {
+            "id": "seedance-2.5",
+            "label": "Seedance 2.5（480p / 720p / 1080p / 4k）",
+            "matches": ["seedance-2-5", "seedance-2.5"],
+            "video": {
+              "references": {
+                "promptMaxChars": 12000,
+                "minImages": 0,
+                "maxImages": 30,
+                "maxImageBytes": 31457279,
+                "maxVideos": 10,
+                "maxVideoBytes": 209715200,
+                "maxVideoDurationSeconds": 30,
+                "maxAudios": 10,
+                "maxAudioBytes": 15728640,
+                "maxAudioDurationSeconds": 30
+              },
+              "duration": { "selection": "range", "min": 4, "max": 30, "step": 1, "values": [], "default": 5 },
+              "durationSupported": true,
+              "ratios": ["adaptive", "16:9", "4:3", "1:1", "3:4", "9:16", "21:9"],
+              "defaultRatio": "adaptive",
+              "resolutions": ["480p", "720p", "1080p", "4k"],
+              "defaultResolution": "720p",
+              "operations": ["omni_reference", "first_last_frame", "image_to_video", "text_to_video"],
+              "defaultOperation": "omni_reference",
+              "generateAudio": { "supported": true, "default": true },
+              "watermark": { "supported": true, "default": false },
+              "combinations": []
+            },
+            "parameterOverrides": { "draft": { "enabled": true }, "web_search": { "enabled": true } }
+          }
+        ],
+        "validations": [
+          {
+            "assert": {
+              "$not": {
+                "$filter": {
+                  "from": { "$ref": "request.audios" },
+                  "as": "file",
+                  "where": {
+                    "$and": [
+                      { "$ref": "file.mimeType" },
+                      {
+                        "$not": {
+                          "$in": [
+                            { "$lower": { "$ref": "file.mimeType" } },
+                            ["audio/mpeg", "audio/mp3", "audio/wav", "audio/x-wav", "audio/wave", "audio/vnd.wave"]
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            "message": "参考音频只支持 MP3 或 WAV，请先转换格式。"
+          },
+          {
+            "assert": {
+              "$not": {
+                "$filter": {
+                  "from": { "$ref": "request.videos" },
+                  "as": "file",
+                  "where": {
+                    "$and": [
+                      { "$ref": "file.mimeType" },
+                      { "$not": { "$in": [{ "$lower": { "$ref": "file.mimeType" } }, ["video/mp4", "video/quicktime", "video/mov"]] } }
+                    ]
+                  }
+                }
+              }
+            },
+            "message": "参考视频只支持 MP4 或 MOV，请先转换格式。"
+          },
+          { "assert": { "$or": [{ "$ref": "request.prompt" }, { "$ref": "request.inputs" }] }, "message": "请提供提示词或参考素材。" },
+          {
+            "assert": {
+              "$or": [
+                { "$not": { "$eq": [{ "$ref": "request.operation" }, "image_to_video"] } },
+                {
+                  "$and": [
+                    { "$eq": [{ "$len": { "$ref": "request.images" } }, 1] },
+                    { "$eq": [{ "$len": { "$ref": "request.inputs" } }, 1] }
+                  ]
+                }
+              ]
+            },
+            "message": "首帧模式只接受一张图片。组合素材请选全模态参考。"
+          },
+          {
+            "assert": {
+              "$or": [
+                { "$not": { "$eq": [{ "$ref": "request.operation" }, "first_last_frame"] } },
+                {
+                  "$and": [
+                    { "$eq": [{ "$len": { "$ref": "request.images" } }, 2] },
+                    { "$eq": [{ "$len": { "$ref": "request.inputs" } }, 2] }
+                  ]
+                }
+              ]
+            },
+            "message": "首尾帧模式只接受一张首帧图和一张尾帧图。"
+          },
+          {
+            "assert": {
+              "$or": [
+                {
+                  "$not": {
+                    "$in": [
+                      { "$ref": "request.providerOptions.volcengine-ark-seedance-25-26.omni_reference_task_type" },
+                      ["edit", "extend"]
+                    ]
+                  }
+                },
+                { "$and": [{ "$ref": "request.videos" }, { "$ref": "request.prompt" }] }
+              ]
+            },
+            "message": "编辑或延长需要参考视频，请在提示词里写明要修改或延长的内容。"
+          },
+          {
+            "assert": {
+              "$or": [
+                {
+                  "$not": {
+                    "$eq": [
+                      { "$ref": "request.providerOptions.volcengine-ark-seedance-25-26.omni_reference_task_type" },
+                      "reference"
+                    ]
+                  }
+                },
+                { "$ref": "request.inputs" }
+              ]
+            },
+            "message": "请选择参考素材，或将全模态参考任务切换为 auto。"
+          },
+          {
+            "assert": {
+              "$or": [
+                { "$not": { "$eq": [{ "$ref": "request.providerOptions.volcengine-ark-seedance-25-26.draft" }, true] } },
+                {
+                  "$and": [
+                    { "$eq": [{ "$ref": "request.model" }, "doubao-seedance-2-5-260628"] },
+                    { "$eq": [{ "$ref": "request.resolution" }, "480p"] }
+                  ]
+                }
+              ]
+            },
+            "message": "样片预览仅支持 Seedance 2.5 标准版的 480p。请调整分辨率或关闭样片预览。"
+          }
+        ],
+        "create": {
+          "method": "POST",
+          "path": "/api/v3/contents/generations/tasks",
+          "contentType": "application/json",
+          "body": {
+            "model": { "$ref": "request.model" },
+            "content": {
+              "$concatArrays": [
+                {
+                  "$if": {
+                    "condition": { "$ref": "request.prompt" },
+                    "then": [{ "type": "text", "text": { "$ref": "request.prompt" } }],
+                    "else": []
+                  }
+                },
+                {
+                  "$map": {
+                    "from": { "$sortByOrder": { "$ref": "request.images" } },
+                    "as": "media",
+                    "in": {
+                      "type": "image_url",
+                      "image_url": { "url": { "$ref": "media.value" } },
+                      "role": {
+                        "$if": {
+                          "condition": { "$eq": [{ "$ref": "request.operation" }, "image_to_video"] },
+                          "then": "first_frame",
+                          "else": {
+                            "$if": {
+                              "condition": { "$eq": [{ "$ref": "request.operation" }, "first_last_frame"] },
+                              "then": { "$ref": "media.role" },
+                              "else": "reference_image"
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "$map": {
+                    "from": { "$sortByOrder": { "$ref": "request.videos" } },
+                    "as": "media",
+                    "in": { "type": "video_url", "video_url": { "url": { "$ref": "media.value" } }, "role": "reference_video" }
+                  }
+                },
+                {
+                  "$map": {
+                    "from": { "$sortByOrder": { "$ref": "request.audios" } },
+                    "as": "media",
+                    "in": { "type": "audio_url", "audio_url": { "url": { "$ref": "media.value" } }, "role": "reference_audio" }
+                  }
+                }
+              ]
+            },
+            "ratio": {
+              "$if": {
+                "condition": {
+                  "$or": [
+                    { "$in": [{ "$ref": "request.operation" }, ["image_to_video", "first_last_frame"]] },
+                    {
+                      "$in": [
+                        { "$ref": "request.providerOptions.volcengine-ark-seedance-25-26.omni_reference_task_type" },
+                        ["edit", "extend"]
+                      ]
+                    }
+                  ]
+                },
+                "then": "adaptive",
+                "else": { "$coalesce": [{ "$ref": "request.aspectRatio" }, "adaptive"] }
+              }
+            },
+            "resolution": { "$coalesce": [{ "$ref": "request.resolution" }, "720p"] },
+            "duration": {
+              "$if": {
+                "condition": {
+                  "$or": [
+                    { "$eq": [{ "$ref": "request.providerOptions.volcengine-ark-seedance-25-26.omni_reference_task_type" }, "edit"] },
+                    { "$eq": [{ "$ref": "request.providerOptions.volcengine-ark-seedance-25-26.auto_duration" }, true] },
+                    { "$lte": [{ "$ref": "request.duration" }, 0] }
+                  ]
+                },
+                "then": -1,
+                "else": { "$ref": "request.duration" }
+              }
+            },
+            "generate_audio": { "$ref": "request.generateAudio" },
+            "watermark": { "$ref": "request.watermark" },
+            "omni_reference_task_type": {
+              "$if": {
+                "condition": {
+                  "$and": [
+                    { "$not": { "$in": [{ "$ref": "request.operation" }, ["image_to_video", "first_last_frame"]] } },
+                    { "$ref": "request.inputs" }
+                  ]
+                },
+                "then": { "$coalesce": [{ "$ref": "request.providerOptions.volcengine-ark-seedance-25-26.omni_reference_task_type" }, "auto"] },
+                "else": null
+              }
+            },
+            "output_format": { "$coalesce": [{ "$ref": "request.providerOptions.volcengine-ark-seedance-25-26.output_format" }, "mp4"] },
+            "return_last_frame": { "$omitEmpty": { "$ref": "request.providerOptions.volcengine-ark-seedance-25-26.return_last_frame" } },
+            "draft": {
+              "$if": {
+                "condition": { "$eq": [{ "$ref": "request.providerOptions.volcengine-ark-seedance-25-26.draft" }, true] },
+                "then": true,
+                "else": null
+              }
+            },
+            "tools": {
+              "$if": {
+                "condition": { "$eq": [{ "$ref": "request.providerOptions.volcengine-ark-seedance-25-26.web_search" }, true] },
+                "then": [{ "type": "web_search" }],
+                "else": null
+              }
+            },
+            "priority": { "$omitEmpty": { "$ref": "request.providerOptions.volcengine-ark-seedance-25-26.priority" } },
+            "execution_expires_after": { "$omitEmpty": { "$ref": "request.providerOptions.volcengine-ark-seedance-25-26.execution_expires_after" } }
+          }
+        },
+        "poll": { "method": "GET", "path": "/api/v3/contents/generations/tasks/{{taskId}}", "contentType": "application/json" },
+        "cancel": { "method": "DELETE", "path": "/api/v3/contents/generations/tasks/{{taskId}}", "contentType": "application/json" },
+        "response": {
+          "taskId": { "$coalesce": [{ "$ref": "response.id" }, { "$ref": "response.task_id" }, { "$ref": "response.data.id" }, { "$ref": "taskId" }] },
+          "status": { "$coalesce": [{ "$ref": "response.status" }, { "$ref": "response.data.status" }, "pending"] },
+          "message": {
+            "$switch": {
+              "cases": [
+                {
+                  "when": { "$eq": [{ "$ref": "response.error.code" }, "InvalidParameter.TaskTypeMismatch"] },
+                  "then": { "$concat": ["提示词与所选任务不一致。请写明要修改什么，或向前、向后延长哪段视频。 ", { "$ref": "response.error.message" }] }
+                },
+                {
+                  "when": { "$eq": [{ "$ref": "response.error.code" }, "InvalidParameter.TaskTypeConstraint"] },
+                  "then": { "$concat": ["请将画幅设为自适应。编辑视频时还需开启智能时长，原片须为 4–30 秒。 ", { "$ref": "response.error.message" }] }
+                }
+              ],
+              "default": {
+                "$coalesce": [
+                  { "$ref": "response.error.message" },
+                  { "$ref": "response.message" },
+                  { "$ref": "response.fail_reason" },
+                  { "$ref": "response.error.code" }
+                ]
+              }
+            }
+          },
+          "videos": {
+            "$coalesce": [
+              { "$ref": "response.content.video_url" },
+              { "$ref": "response.video_url" },
+              { "$ref": "response.output.video_url" },
+              { "$ref": "response.data.video_url" }
+            ]
+          },
+          "images": {
+            "$coalesce": [
+              { "$ref": "response.content.last_frame_url" },
+              { "$ref": "response.last_frame_url" },
+              { "$ref": "response.output.last_frame_url" },
+              { "$ref": "response.data.last_frame_url" }
+            ]
+          },
+          "usage": { "$ref": "response.usage" },
+          "errorPaths": ["error.code"],
+          "resultEphemeral": true
+        }
+      }
+    ]
+  }
+}

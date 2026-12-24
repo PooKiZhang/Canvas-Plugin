@@ -2,13 +2,13 @@
   "registryVersion": 1,
   "name": "InUX Canvas 官方插件与技能商城",
   "repo": "PooKiZhang/Canvas-Plugin",
-  "updatedAt": "2026-12-23T04:21:57Z",
+  "updatedAt": "2026-12-24T02:14:15Z",
   "items": [
     {
       "id": "volcengine-ark",
       "kind": "provider",
       "name": "火山方舟",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "author": "InUx 官方",
       "icon": "doubao",
       "description": "一站式接入火山方舟 Doubao Seed 对话、Seedream 图像与 Seedance 视频模型。只需填写 API Key，拉取后自动完成协议与能力适配。",
@@ -19,7 +19,7 @@
       ],
       "path": "providers/volcengine-ark",
       "manifestPath": "providers/volcengine-ark/provider-plugin.json",
-      "releaseNotes": "首版上线：内置 Doubao Seed 2.1/Evolving、Seedream 5.5/5.0/4.0、Seedance 2.5/2.0 共 19 个官方模型预设。"
+      "releaseNotes": "新增 Seedance 2.6 和 2.6 Flash，分别匹配 2.5、2.6 标准版和 Flash 的分辨率与素材上限。支持本地参考音频，首帧、首尾帧、编辑和延长自动匹配画幅，编辑自动沿用原片时长。已有渠道请在更新后加载官方预设。"
     },
     {
       "id": "apimart",

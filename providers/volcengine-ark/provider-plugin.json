@@ -3,7 +3,7 @@
   "kind": "provider",
   "id": "volcengine-ark",
   "name": "火山方舟",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "author": "InUx 官方",
   "icon": "doubao",
   "description": "一站式接入火山方舟 Doubao Seed 对话、Seedream 图像与 Seedance 视频模型。只需填写 API Key，拉取后自动完成协议与能力适配。",
@@ -33,6 +33,9 @@
     "image": "volcengine-ark-seedream-v3",
     "video": "volcengine-ark-seedance-2"
   },
+  "bundledProtocols": [
+    "protocols/volcengine-ark-seedance-25-26.json"
+  ],
   "routeRules": [
     {
       "match": [
@@ -58,6 +61,17 @@
       ],
       "capability": "image",
       "protocolProfileId": "volcengine-ark-seedream-v3",
+      "icon": "doubao"
+    },
+    {
+      "match": [
+        "seedance-2-6",
+        "seedance-2.6",
+        "seedance-2-5",
+        "seedance-2.5"
+      ],
+      "capability": "video",
+      "protocolProfileId": "volcengine-ark-seedance-25-26",
       "icon": "doubao"
     },
     {
@@ -111,7 +125,9 @@
   ],
   "unsupportedNotices": [
     "Seedream 图层拆分与富文本 OCR 需等待画布支持图层组后统一开放。",
-    "Seed-Audio 1.5 音频生成与 Seed3D 3D 生成将在后续版本扩展。"
+    "Seed-Audio 1.5 音频生成与 Seed3D 3D 生成将在后续版本扩展。",
+    "Seedance 2.5 / 2.6 的参考视频需用公网链接。配置对象存储后，InUX 可为单个不超过 200 MB 的本地视频生成临时链接。直接粘贴的外部视频链接仍受 64 MB 读取上限限制。视频和音频各自合计不能超过 30 秒。",
+    "样片仅限 Seedance 2.5 标准版的 480p。画布暂不支持用样片任务 ID 直接生成高清成片。"
   ],
   "presetModels": [
     {
@@ -375,13 +391,54 @@
       ]
     },
     {
+      "upstreamModelId": "doubao-seedance-2-6-261215",
+      "displayName": "Doubao Seedance 2.6",
+      "capability": "video",
+      "protocolProfileId": "volcengine-ark-seedance-25-26",
+      "icon": "doubao",
+      "description": "支持文生、首帧、首尾帧、全模态参考、视频编辑与延长。4–30 秒，可选 720p、1080p、4K，最多参考 30 张图、10 段视频和 10 段音频。",
+      "recommended": true,
+      "presetHint": "seedance-2.6",
+      "tags": [
+        {
+          "text": "推荐",
+          "color": "purple"
+        },
+        {
+          "text": "30秒/4K",
+          "color": "blue"
+        }
+      ]
+    },
+    {
+      "upstreamModelId": "doubao-seedance-2-6-flash-261215",
+      "displayName": "Doubao Seedance 2.6 Flash",
+      "capability": "video",
+      "protocolProfileId": "volcengine-ark-seedance-25-26",
+      "icon": "doubao",
+      "description": "高速生成、编辑与延长视频。4–30 秒，可选 480p、720p、1080p，最多参考 10 张图、5 段视频和 5 段音频。",
+      "recommended": true,
+      "presetHint": "seedance-2.6-flash",
+      "tags": [
+        {
+          "text": "推荐",
+          "color": "purple"
+        },
+        {
+          "text": "高速",
+          "color": "cyan"
+        }
+      ]
+    },
+    {
       "upstreamModelId": "doubao-seedance-2-5-260628",
       "displayName": "Doubao Seedance 2.5",
       "capability": "video",
-      "protocolProfileId": "volcengine-ark-seedance-2",
+      "protocolProfileId": "volcengine-ark-seedance-25-26",
       "icon": "doubao",
-      "description": "新一代影视级视频生成模型：4~30 秒时长、最高 4K、文生/首尾帧/全模态参考生视频。",
+      "description": "支持文生、首帧、首尾帧、全模态参考、视频编辑与延长。4–30 秒，可选 480p、720p、1080p、4K，支持 480p 样片预览。",
       "recommended": true,
+      "presetHint": "seedance-2.5",
       "tags": [
         {
           "text": "推荐",
@@ -397,10 +454,11 @@
       "upstreamModelId": "doubao-seedance-2-5-flash-261115",
       "displayName": "Doubao Seedance 2.5 Flash",
       "capability": "video",
-      "protocolProfileId": "volcengine-ark-seedance-2",
+      "protocolProfileId": "volcengine-ark-seedance-25-26",
       "icon": "doubao",
-      "description": "Seedance 2.5 高速版本：4~30 秒时长，支持全模态参考与首尾帧生视频。",
+      "description": "高速生成、编辑与延长视频。4–30 秒，可选 480p、720p，最多参考 10 张图、5 段视频和 5 段音频。",
       "recommended": true,
+      "presetHint": "seedance-2.5-flash",
       "tags": [
         {
           "text": "推荐",
