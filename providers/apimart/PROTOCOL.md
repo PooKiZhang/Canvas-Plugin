@@ -26,10 +26,14 @@
 - **核心请求字段**：
   - `model`（string，必填）
   - `prompt`（string，必填）
-  - `n`（integer，可选，必须为纯数字；不同模型上限不同，如 GPT-Image-2 为 1，Kling V4 为 1~9，MiniMax H3 为 1~10）
+  - `n`（integer，可选，必须为纯数字；不同模型上限不同，如 GPT-Image-2 为 1，GPT-Image-2.5 / 2.6 为 1~4（SVG 仅 1），Kling V4 为 1~9，MiniMax H3 为 1~10）
   - `size`（string，可选，如 `"16:9"` / `"1:1"` / `"auto"` 或像素 `"2048x2048"`）
   - `resolution`（string，可选，档位 `"1k"` / `"2k"` / `"4k"`，部分模型支持 `"1.5k"` / `"3k"` / `"8k"`）
+  - `quality`（string，可选，`low` / `medium` / `high` / `xhigh` / `max` / `auto`；仅 GPT-Image 2.5 / 2.6 支持，传给 `gpt-image-2` 会返回 400）
+  - `output_format`（string，可选，`png` / `jpeg` / `webp`；GPT-Image 2.6 另支持 `gif` / `svg`）
+  - `background`（string，可选，`transparent` / `opaque` / `auto`；透明底仅支持 png / webp）
   - `image_urls`（string[]，可选，参考图 URL 或 `data:image/...;base64,...`，传此字段即走图生图/编辑）
+  - `mask_url`（string，可选，局部重绘蒙版：与第一张参考图同尺寸的透明 PNG，需配合 `image_urls`；GPT-Image 2.5 / 2.6 支持）
 - **提交响应**：
   ```json
   {
@@ -49,6 +53,20 @@
 - **成功取图路径**：`data.result.images[].url[]`（注意 `url` 是字符串数组，常见单图在 `data.result.images[0].url[0]`）
 - **失败取错路径**：`data.error.message`（传 `language=zh` 可返回中文错误）
 - **注意点**：不返回 `b64_json`，结果链接有过期时间（通常 24~72 小时），客户端应及时下载缓存。
+
+### GPT-Image 2.x（image-2.0 系列）能力对照
+
+| 模型 | 比例 | 分辨率 | 质量档位 | 透明底 | 输出格式 | 蒙版 | 参考图 / 提示词 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `gpt-image-2.6-flare` / `-sunburst` | 15 种 + auto + 精确像素 | 1k / 2k / 4k | low ~ max 五档 + auto | png / webp | png / jpeg / webp / gif / svg | 支持（另有标注层 `markup_url`） | 16 张 / 32,000 字符 |
+| `gpt-image-2.5-flare` / `-sunburst` | 15 种 + auto + 精确像素 | 1k / 2k / 4k | low ~ max 五档 + auto | png / webp | png / jpeg / webp | 支持 | 16 张 |
+| `gpt-image-2.5-ext` | 10 种 + auto | 1k / 2k / 4k | 不支持 | 不支持 | png | 不支持 | 16 张 |
+| `gpt-image-2`（别名 `gpt-image-2-ext`） | 15 种 + auto + 精确像素 | 1k / 2k / 4k | 不支持 | 不支持 | png | 不支持 | 15 张 / 单张 20M、总量 256M |
+
+- **精确像素**：宽高须为 16 的倍数、单边 ≤ 3840、长短边比 ≤ 3:1、总像素 655,360 ~ 8,294,400。
+- **GIF**：`output_format: "gif"`，`frame_count` 2~16（默认 9）、`frame_duration_ms` 默认 200，`size` 表示单帧像素（默认 512×512）。
+- **SVG**：`output_format: "svg"` 且必须传 `svg.model`（写作模型，如 `gpt-5.4-mini`），`n` 只能为 1；平台最长等待 22 分钟，超时按失败退款。
+- **版本切换**：`gpt-image-2.5-ext` 用 `model: "gpt-image-2.5-ext"` + `version: "flare" | "sunburst"`；2.5 / 2.6 由模型 ID 尾缀直接区分。
 
 ## 4. 视频异步协议（`apimart-video-v2`）
 

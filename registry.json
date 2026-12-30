@@ -2,7 +2,7 @@
   "registryVersion": 1,
   "name": "InUX Canvas 官方插件与技能商城",
   "repo": "PooKiZhang/Canvas-Plugin",
-  "updatedAt": "2026-12-24T02:14:15Z",
+  "updatedAt": "2026-12-30T05:31:29Z",
   "items": [
     {
       "id": "volcengine-ark",
@@ -25,7 +25,7 @@
       "id": "apimart",
       "kind": "provider",
       "name": "APImart",
-      "version": "1.2.0",
+      "version": "1.3.0",
       "author": "InUx 官方",
       "icon": "generic",
       "description": "一站式聚合多厂商旗舰模型：支持 OpenAI、Claude、Gemini、DeepSeek、Qwen 文本对话，以及 GPT-Image、Nano Banana、Seedream、Kling、Seedance、MiniMax H3、Wan 3.0 等异步图像与视频生成。视频生成时，本地参考素材会上传至 APImart，生成临时公网链接（3 天档，超额可能收费）。",
@@ -36,7 +36,7 @@
       ],
       "path": "providers/apimart",
       "manifestPath": "providers/apimart/provider-plugin.json",
-      "releaseNotes": "v1.2.0 支持在视频生成时自动上传本地参考图、视频和音频，已有公网链接直接使用。素材在 APImart 使用 3 天保存档，三类素材共享免费额度。开启超额付费后可能产生费用，请保留本地原件。"
+      "releaseNotes": "v1.3.0 按 APImart 官方文档补全 GPT-Image 2.x（2.0 / 2.5 / 2.5-ext / 2.6）能力：质量档位 low~max、透明背景、PNG/JPEG/WebP/GIF/SVG 输出格式、蒙版局部重绘、2.6 的 32,000 字符提示词与 1~4 张输出；2.0 不再误报蒙版能力，2.5-ext 按 version 切换版本并使用独立比例表。"
     },
     {
       "id": "storyboard-director",

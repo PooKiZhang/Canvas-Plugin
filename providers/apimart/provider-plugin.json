@@ -3,7 +3,7 @@
   "kind": "provider",
   "id": "apimart",
   "name": "APImart",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "author": "InUx 官方",
   "icon": "generic",
   "description": "一站式聚合多厂商旗舰模型：支持 OpenAI、Claude、Gemini、DeepSeek、Qwen 文本对话，以及 GPT-Image、Nano Banana、Seedream、Kling、Seedance、MiniMax H3、Wan 3.0 等异步图像与视频生成。视频生成时，本地参考素材会上传至 APImart，生成临时公网链接（3 天档，超额可能收费）。",
@@ -516,7 +516,7 @@
       "capability": "image",
       "protocolProfileId": "apimart-image-v2",
       "icon": "openai",
-      "description": "GPT-Image 2.6 高质版：支持文生图、多图编辑、1K/2K/4K、透明背景、GIF 与 SVG 输出。",
+      "description": "GPT-Image 2.6 Sunburst 细节优先版：32,000 字符提示词、1K/2K/4K、质量 low~max 五档、透明底、GIF 动图与 SVG 矢量、蒙版与标注引导编辑、最多 16 张参考图、单次 1~4 张。",
       "recommended": true,
       "tags": [
         {
@@ -524,8 +524,12 @@
           "color": "purple"
         },
         {
-          "text": "4K",
+          "text": "细节优先",
           "color": "blue"
+        },
+        {
+          "text": "GIF/SVG",
+          "color": "orange"
         }
       ]
     },
@@ -535,12 +539,16 @@
       "capability": "image",
       "protocolProfileId": "apimart-image-v2",
       "icon": "openai",
-      "description": "GPT-Image 2.6 极速版：兼顾出图速度与编辑能力，支持 1K/2K/4K 与多参考图。",
+      "description": "GPT-Image 2.6 Flare 速度优先版：32,000 字符提示词、1K/2K/4K、质量 low~max 五档、透明底、GIF 动图与 SVG 矢量、蒙版与标注引导编辑、最多 16 张参考图、单次 1~4 张。",
       "recommended": false,
       "tags": [
         {
           "text": "高速",
           "color": "cyan"
+        },
+        {
+          "text": "GIF/SVG",
+          "color": "orange"
         }
       ]
     },
@@ -550,7 +558,7 @@
       "capability": "image",
       "protocolProfileId": "apimart-image-v2",
       "icon": "openai",
-      "description": "经典高质文生图/图生图模型，支持 15 种比例、1K/2K/4K 与最多 15 张参考图。",
+      "description": "经典高质文生图 / 图生图：15 种比例或精确像素、1K/2K/4K、最多 15 张参考图（单张 ≤20M、总量 ≤256M）、单次 1 张；该代不支持质量档位、透明底与蒙版。",
       "recommended": true,
       "tags": [
         {

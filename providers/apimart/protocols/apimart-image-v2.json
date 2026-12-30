@@ -2,10 +2,10 @@
   "apiVersion": "yingce.plugin/v2",
   "id": "apimart-image-v2",
   "name": "APImart 异步图像生成协议 (v2)",
-  "version": "2.0.3",
+  "version": "2.1.0",
   "author": "InUx 官方",
   "description": "基于 APImart 统一异步图像协议（POST /v1/images/generations + GET /v1/tasks/{task_id}），支持 GPT-Image 2.6/2、Nano Banana 2.1/2/Pro/Lite、Seedream 5.5/5.0、Kling V4、MiniMax H3、Qwen Image 3.0、Wan 2.7、Grok Imagine 2.0 等全系列文生图与多图参考编辑。",
-  "documentation": "# APImart 异步图像生成协议 (v2)\n\n- 提交：`POST /v1/images/generations`\n- 轮询：`GET /v1/tasks/{task_id}?language=zh`\n- 鉴权：`Authorization: Bearer <API_KEY>`\n- 参考图：通过 `image_urls` 传入公网 URL 或 `data:image/...;base64,...`\n- 结果提取：`data.result.images[].url[]`",
+  "documentation": "# APImart 异步图像生成协议 (v2)\n\n- 提交：`POST /v1/images/generations`\n- 轮询：`GET /v1/tasks/{task_id}?language=zh`\n- 鉴权：`Authorization: Bearer <API_KEY>`\n- 参考图：通过 `image_urls` 传入公网 URL 或 `data:image/...;base64,...`\n- 蒙版：参考图中 `role=mask` 的那张会作为 `mask_url` 提交，需与第一张参考图同尺寸的透明 PNG\n- 结果提取：`data.result.images[].url[]`\n\n## GPT-Image 2.x（image-2.0 系列）能力\n\n| 模型 | 比例 | 分辨率 | 质量档位 | 透明底 | 输出格式 | 蒙版 | 张数 | 参考图/提示词 |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n| `gpt-image-2.6-flare` / `-sunburst` | 15 种 + auto + 精确像素 | 1k/2k/4k | low/medium/high/xhigh/max/auto | png/webp | png/jpeg/webp/gif/svg | 支持（另有标注层 `markup_url`） | 1~4（SVG 仅 1） | 16 张 / 32,000 字符 |\n| `gpt-image-2.5-flare` / `-sunburst` | 15 种 + auto + 精确像素 | 1k/2k/4k | low/medium/high/xhigh/max/auto | png/webp | png/jpeg/webp | 支持 | 1~4 | 16 张 |\n| `gpt-image-2.5-ext` | 10 种 + auto | 1k/2k/4k | 不支持 | 不支持 | png | 不支持 | 1~4 | 16 张 |\n| `gpt-image-2` | 15 种 + auto + 精确像素 | 1k/2k/4k | 不支持（传 xhigh/max 返回 400） | 不支持 | png | 不支持 | 1 | 15 张 / 单张 20M、总量 256M |\n\n> GIF 动图：`output_format: \"gif\"`，`frame_count` 2~16、`frame_duration_ms` 默认 200，`size` 表示单帧像素（默认 512×512）。\n> SVG 矢量：`output_format: \"svg\"` 并必填 `svg.model`（写作模型），`n` 只能为 1。\n> `gpt-image-2.5-ext` 用 `model=gpt-image-2.5-ext` + `version: flare|sunburst` 切换版本，其余模型通过模型 ID 直接区分。",
   "permissions": [
     "generation.run",
     "media.read"
@@ -132,7 +132,7 @@
         "editorDefaults": {
           "image": {
             "references": {
-              "promptMaxChars": 16000,
+              "promptMaxChars": 32000,
               "maxImages": 14,
               "maxImageBytes": 20971520,
               "maskSupported": false
@@ -633,12 +633,19 @@
               "default": "2k"
             },
             "quality": {
-              "supported": false,
-              "values": [],
-              "default": ""
+              "supported": true,
+              "values": [
+                "low",
+                "medium",
+                "high",
+                "xhigh",
+                "max",
+                "auto"
+              ],
+              "default": "auto"
             },
             "transparentBackground": {
-              "supported": false,
+              "supported": true,
               "default": false
             },
             "responseFormat": {
@@ -646,8 +653,8 @@
               "default": ""
             },
             "outputFormat": {
-              "supported": false,
-              "default": ""
+              "supported": true,
+              "default": "png"
             },
             "maxOutputs": 10
           }
@@ -655,381 +662,14 @@
         "modelPresets": [
           {
             "id": "gpt-image-2.6",
-            "label": "GPT-Image 2.6 / 2.5（1K/2K/4K · 15 种比例 · 最多 16 张参考图）",
+            "label": "GPT-Image 2.6 Flare / Sunburst（1K/2K/4K · 15 种比例 · 质量 5 档 · 透明底 · GIF/SVG · 蒙版/标注 · 最多 16 张参考图 · 1~4 张）",
             "matches": [
-              "gpt-image-2.6",
-              "gpt-image-2.5"
+              "gpt-image-2.6"
             ],
             "image": {
               "references": {
-                "promptMaxChars": 16000,
+                "promptMaxChars": 32000,
                 "maxImages": 16,
-                "maxImageBytes": 20971520,
-                "maskSupported": false
-              },
-              "size": {
-                "parameter": "aspect_ratio",
-                "values": [
-                  "auto",
-                  "1:1",
-                  "3:2",
-                  "2:3",
-                  "4:3",
-                  "3:4",
-                  "5:4",
-                  "4:5",
-                  "16:9",
-                  "9:16",
-                  "2:1",
-                  "1:2",
-                  "3:1",
-                  "1:3",
-                  "21:9",
-                  "9:21"
-                ],
-                "default": "1:1",
-                "allowCustom": true,
-                "presets": [
-                  {
-                    "tier": "1k",
-                    "ratio": "1:1",
-                    "width": 1024,
-                    "height": 1024,
-                    "size": "1024x1024"
-                  },
-                  {
-                    "tier": "1k",
-                    "ratio": "3:2",
-                    "width": 1536,
-                    "height": 1024,
-                    "size": "1536x1024"
-                  },
-                  {
-                    "tier": "1k",
-                    "ratio": "2:3",
-                    "width": 1024,
-                    "height": 1536,
-                    "size": "1024x1536"
-                  },
-                  {
-                    "tier": "1k",
-                    "ratio": "4:3",
-                    "width": 1024,
-                    "height": 768,
-                    "size": "1024x768"
-                  },
-                  {
-                    "tier": "1k",
-                    "ratio": "3:4",
-                    "width": 768,
-                    "height": 1024,
-                    "size": "768x1024"
-                  },
-                  {
-                    "tier": "1k",
-                    "ratio": "5:4",
-                    "width": 1280,
-                    "height": 1024,
-                    "size": "1280x1024"
-                  },
-                  {
-                    "tier": "1k",
-                    "ratio": "4:5",
-                    "width": 1024,
-                    "height": 1280,
-                    "size": "1024x1280"
-                  },
-                  {
-                    "tier": "1k",
-                    "ratio": "16:9",
-                    "width": 1536,
-                    "height": 864,
-                    "size": "1536x864"
-                  },
-                  {
-                    "tier": "1k",
-                    "ratio": "9:16",
-                    "width": 864,
-                    "height": 1536,
-                    "size": "864x1536"
-                  },
-                  {
-                    "tier": "1k",
-                    "ratio": "2:1",
-                    "width": 2048,
-                    "height": 1024,
-                    "size": "2048x1024"
-                  },
-                  {
-                    "tier": "1k",
-                    "ratio": "1:2",
-                    "width": 1024,
-                    "height": 2048,
-                    "size": "1024x2048"
-                  },
-                  {
-                    "tier": "1k",
-                    "ratio": "3:1",
-                    "width": 1536,
-                    "height": 512,
-                    "size": "1536x512"
-                  },
-                  {
-                    "tier": "1k",
-                    "ratio": "1:3",
-                    "width": 512,
-                    "height": 1536,
-                    "size": "512x1536"
-                  },
-                  {
-                    "tier": "1k",
-                    "ratio": "21:9",
-                    "width": 2016,
-                    "height": 864,
-                    "size": "2016x864"
-                  },
-                  {
-                    "tier": "1k",
-                    "ratio": "9:21",
-                    "width": 864,
-                    "height": 2016,
-                    "size": "864x2016"
-                  },
-                  {
-                    "tier": "2k",
-                    "ratio": "1:1",
-                    "width": 2048,
-                    "height": 2048,
-                    "size": "2048x2048"
-                  },
-                  {
-                    "tier": "2k",
-                    "ratio": "3:2",
-                    "width": 2048,
-                    "height": 1360,
-                    "size": "2048x1360"
-                  },
-                  {
-                    "tier": "2k",
-                    "ratio": "2:3",
-                    "width": 1360,
-                    "height": 2048,
-                    "size": "1360x2048"
-                  },
-                  {
-                    "tier": "2k",
-                    "ratio": "4:3",
-                    "width": 2048,
-                    "height": 1536,
-                    "size": "2048x1536"
-                  },
-                  {
-                    "tier": "2k",
-                    "ratio": "3:4",
-                    "width": 1536,
-                    "height": 2048,
-                    "size": "1536x2048"
-                  },
-                  {
-                    "tier": "2k",
-                    "ratio": "5:4",
-                    "width": 2560,
-                    "height": 2048,
-                    "size": "2560x2048"
-                  },
-                  {
-                    "tier": "2k",
-                    "ratio": "4:5",
-                    "width": 2048,
-                    "height": 2560,
-                    "size": "2048x2560"
-                  },
-                  {
-                    "tier": "2k",
-                    "ratio": "16:9",
-                    "width": 2048,
-                    "height": 1152,
-                    "size": "2048x1152"
-                  },
-                  {
-                    "tier": "2k",
-                    "ratio": "9:16",
-                    "width": 1152,
-                    "height": 2048,
-                    "size": "1152x2048"
-                  },
-                  {
-                    "tier": "2k",
-                    "ratio": "2:1",
-                    "width": 2688,
-                    "height": 1344,
-                    "size": "2688x1344"
-                  },
-                  {
-                    "tier": "2k",
-                    "ratio": "1:2",
-                    "width": 1344,
-                    "height": 2688,
-                    "size": "1344x2688"
-                  },
-                  {
-                    "tier": "2k",
-                    "ratio": "3:1",
-                    "width": 3072,
-                    "height": 1024,
-                    "size": "3072x1024"
-                  },
-                  {
-                    "tier": "2k",
-                    "ratio": "1:3",
-                    "width": 1024,
-                    "height": 3072,
-                    "size": "1024x3072"
-                  },
-                  {
-                    "tier": "2k",
-                    "ratio": "21:9",
-                    "width": 2688,
-                    "height": 1152,
-                    "size": "2688x1152"
-                  },
-                  {
-                    "tier": "2k",
-                    "ratio": "9:21",
-                    "width": 1152,
-                    "height": 2688,
-                    "size": "1152x2688"
-                  },
-                  {
-                    "tier": "4k",
-                    "ratio": "1:1",
-                    "width": 2880,
-                    "height": 2880,
-                    "size": "2880x2880"
-                  },
-                  {
-                    "tier": "4k",
-                    "ratio": "3:2",
-                    "width": 3520,
-                    "height": 2336,
-                    "size": "3520x2336"
-                  },
-                  {
-                    "tier": "4k",
-                    "ratio": "2:3",
-                    "width": 2336,
-                    "height": 3520,
-                    "size": "2336x3520"
-                  },
-                  {
-                    "tier": "4k",
-                    "ratio": "4:3",
-                    "width": 3312,
-                    "height": 2480,
-                    "size": "3312x2480"
-                  },
-                  {
-                    "tier": "4k",
-                    "ratio": "3:4",
-                    "width": 2480,
-                    "height": 3312,
-                    "size": "2480x3312"
-                  },
-                  {
-                    "tier": "4k",
-                    "ratio": "5:4",
-                    "width": 3216,
-                    "height": 2576,
-                    "size": "3216x2576"
-                  },
-                  {
-                    "tier": "4k",
-                    "ratio": "4:5",
-                    "width": 2576,
-                    "height": 3216,
-                    "size": "2576x3216"
-                  },
-                  {
-                    "tier": "4k",
-                    "ratio": "16:9",
-                    "width": 3840,
-                    "height": 2160,
-                    "size": "3840x2160"
-                  },
-                  {
-                    "tier": "4k",
-                    "ratio": "9:16",
-                    "width": 2160,
-                    "height": 3840,
-                    "size": "2160x3840"
-                  },
-                  {
-                    "tier": "4k",
-                    "ratio": "2:1",
-                    "width": 3840,
-                    "height": 1920,
-                    "size": "3840x1920"
-                  },
-                  {
-                    "tier": "4k",
-                    "ratio": "1:2",
-                    "width": 1920,
-                    "height": 3840,
-                    "size": "1920x3840"
-                  },
-                  {
-                    "tier": "4k",
-                    "ratio": "3:1",
-                    "width": 3840,
-                    "height": 1280,
-                    "size": "3840x1280"
-                  },
-                  {
-                    "tier": "4k",
-                    "ratio": "1:3",
-                    "width": 1280,
-                    "height": 3840,
-                    "size": "1280x3840"
-                  },
-                  {
-                    "tier": "4k",
-                    "ratio": "21:9",
-                    "width": 3840,
-                    "height": 1648,
-                    "size": "3840x1648"
-                  },
-                  {
-                    "tier": "4k",
-                    "ratio": "9:21",
-                    "width": 1648,
-                    "height": 3840,
-                    "size": "1648x3840"
-                  }
-                ],
-                "defaultTier": ""
-              },
-              "resolution": {
-                "supported": true,
-                "values": [
-                  "1k",
-                  "2k",
-                  "4k"
-                ],
-                "default": "2k"
-              },
-              "maxOutputs": 4
-            }
-          },
-          {
-            "id": "gpt-image-2",
-            "label": "GPT-Image 2（1K/2K/4K · 15 种比例 · 最多 15 张参考图 · 支持 Mask 遮罩）",
-            "matches": [
-              "gpt-image-2"
-            ],
-            "image": {
-              "references": {
-                "promptMaxChars": 16000,
-                "maxImages": 15,
                 "maxImageBytes": 20971520,
                 "maskSupported": true
               },
@@ -1383,7 +1023,1061 @@
                 ],
                 "default": "2k"
               },
-              "maxOutputs": 1
+              "maxOutputs": 4,
+              "quality": {
+                "supported": true,
+                "values": [
+                  "low",
+                  "medium",
+                  "high",
+                  "xhigh",
+                  "max",
+                  "auto"
+                ],
+                "default": "auto"
+              },
+              "transparentBackground": {
+                "supported": true,
+                "default": false
+              },
+              "outputFormat": {
+                "supported": true,
+                "default": "png"
+              }
+            }
+          },
+          {
+            "id": "gpt-image-2.5-ext",
+            "label": "GPT-Image 2.5 Ext / Flare / Sunburst（version 切换 · 1K/2K/4K · 10 种比例 · 最多 16 张参考图 · 1~4 张）",
+            "matches": [
+              "gpt-image-2.5-ext"
+            ],
+            "image": {
+              "references": {
+                "promptMaxChars": 16000,
+                "maxImages": 16,
+                "maxImageBytes": 20971520,
+                "maskSupported": false
+              },
+              "size": {
+                "parameter": "aspect_ratio",
+                "values": [
+                  "auto",
+                  "1:1",
+                  "16:9",
+                  "9:16",
+                  "4:3",
+                  "3:4",
+                  "3:2",
+                  "2:3",
+                  "5:4",
+                  "4:5",
+                  "21:9"
+                ],
+                "default": "1:1",
+                "allowCustom": true,
+                "presets": [
+                  {
+                    "tier": "1k",
+                    "ratio": "1:1",
+                    "width": 1024,
+                    "height": 1024,
+                    "size": "1024x1024"
+                  },
+                  {
+                    "tier": "1k",
+                    "ratio": "3:2",
+                    "width": 1536,
+                    "height": 1024,
+                    "size": "1536x1024"
+                  },
+                  {
+                    "tier": "1k",
+                    "ratio": "2:3",
+                    "width": 1024,
+                    "height": 1536,
+                    "size": "1024x1536"
+                  },
+                  {
+                    "tier": "1k",
+                    "ratio": "4:3",
+                    "width": 1024,
+                    "height": 768,
+                    "size": "1024x768"
+                  },
+                  {
+                    "tier": "1k",
+                    "ratio": "3:4",
+                    "width": 768,
+                    "height": 1024,
+                    "size": "768x1024"
+                  },
+                  {
+                    "tier": "1k",
+                    "ratio": "5:4",
+                    "width": 1280,
+                    "height": 1024,
+                    "size": "1280x1024"
+                  },
+                  {
+                    "tier": "1k",
+                    "ratio": "4:5",
+                    "width": 1024,
+                    "height": 1280,
+                    "size": "1024x1280"
+                  },
+                  {
+                    "tier": "1k",
+                    "ratio": "16:9",
+                    "width": 1536,
+                    "height": 864,
+                    "size": "1536x864"
+                  },
+                  {
+                    "tier": "1k",
+                    "ratio": "9:16",
+                    "width": 864,
+                    "height": 1536,
+                    "size": "864x1536"
+                  },
+                  {
+                    "tier": "1k",
+                    "ratio": "21:9",
+                    "width": 2016,
+                    "height": 864,
+                    "size": "2016x864"
+                  },
+                  {
+                    "tier": "2k",
+                    "ratio": "1:1",
+                    "width": 2048,
+                    "height": 2048,
+                    "size": "2048x2048"
+                  },
+                  {
+                    "tier": "2k",
+                    "ratio": "3:2",
+                    "width": 2048,
+                    "height": 1360,
+                    "size": "2048x1360"
+                  },
+                  {
+                    "tier": "2k",
+                    "ratio": "2:3",
+                    "width": 1360,
+                    "height": 2048,
+                    "size": "1360x2048"
+                  },
+                  {
+                    "tier": "2k",
+                    "ratio": "4:3",
+                    "width": 2048,
+                    "height": 1536,
+                    "size": "2048x1536"
+                  },
+                  {
+                    "tier": "2k",
+                    "ratio": "3:4",
+                    "width": 1536,
+                    "height": 2048,
+                    "size": "1536x2048"
+                  },
+                  {
+                    "tier": "2k",
+                    "ratio": "5:4",
+                    "width": 2560,
+                    "height": 2048,
+                    "size": "2560x2048"
+                  },
+                  {
+                    "tier": "2k",
+                    "ratio": "4:5",
+                    "width": 2048,
+                    "height": 2560,
+                    "size": "2048x2560"
+                  },
+                  {
+                    "tier": "2k",
+                    "ratio": "16:9",
+                    "width": 2048,
+                    "height": 1152,
+                    "size": "2048x1152"
+                  },
+                  {
+                    "tier": "2k",
+                    "ratio": "9:16",
+                    "width": 1152,
+                    "height": 2048,
+                    "size": "1152x2048"
+                  },
+                  {
+                    "tier": "2k",
+                    "ratio": "21:9",
+                    "width": 2688,
+                    "height": 1152,
+                    "size": "2688x1152"
+                  },
+                  {
+                    "tier": "4k",
+                    "ratio": "1:1",
+                    "width": 2880,
+                    "height": 2880,
+                    "size": "2880x2880"
+                  },
+                  {
+                    "tier": "4k",
+                    "ratio": "3:2",
+                    "width": 3520,
+                    "height": 2336,
+                    "size": "3520x2336"
+                  },
+                  {
+                    "tier": "4k",
+                    "ratio": "2:3",
+                    "width": 2336,
+                    "height": 3520,
+                    "size": "2336x3520"
+                  },
+                  {
+                    "tier": "4k",
+                    "ratio": "4:3",
+                    "width": 3312,
+                    "height": 2480,
+                    "size": "3312x2480"
+                  },
+                  {
+                    "tier": "4k",
+                    "ratio": "3:4",
+                    "width": 2480,
+                    "height": 3312,
+                    "size": "2480x3312"
+                  },
+                  {
+                    "tier": "4k",
+                    "ratio": "5:4",
+                    "width": 3216,
+                    "height": 2576,
+                    "size": "3216x2576"
+                  },
+                  {
+                    "tier": "4k",
+                    "ratio": "4:5",
+                    "width": 2576,
+                    "height": 3216,
+                    "size": "2576x3216"
+                  },
+                  {
+                    "tier": "4k",
+                    "ratio": "16:9",
+                    "width": 3840,
+                    "height": 2160,
+                    "size": "3840x2160"
+                  },
+                  {
+                    "tier": "4k",
+                    "ratio": "9:16",
+                    "width": 2160,
+                    "height": 3840,
+                    "size": "2160x3840"
+                  },
+                  {
+                    "tier": "4k",
+                    "ratio": "21:9",
+                    "width": 3840,
+                    "height": 1648,
+                    "size": "3840x1648"
+                  }
+                ],
+                "defaultTier": ""
+              },
+              "resolution": {
+                "supported": true,
+                "values": [
+                  "1k",
+                  "2k",
+                  "4k"
+                ],
+                "default": "2k"
+              },
+              "maxOutputs": 4,
+              "quality": {
+                "supported": false,
+                "values": [],
+                "default": ""
+              },
+              "transparentBackground": {
+                "supported": false,
+                "default": false
+              },
+              "outputFormat": {
+                "supported": false,
+                "default": ""
+              }
+            }
+          },
+          {
+            "id": "gpt-image-2.5",
+            "label": "GPT-Image 2.5 Flare / Sunburst（1K/2K/4K · 15 种比例 · 质量 5 档 · 透明底 · PNG/JPEG/WebP · 蒙版 · 最多 16 张参考图 · 1~4 张）",
+            "matches": [
+              "gpt-image-2.5"
+            ],
+            "image": {
+              "references": {
+                "promptMaxChars": 16000,
+                "maxImages": 16,
+                "maxImageBytes": 20971520,
+                "maskSupported": true
+              },
+              "size": {
+                "parameter": "aspect_ratio",
+                "values": [
+                  "auto",
+                  "1:1",
+                  "3:2",
+                  "2:3",
+                  "4:3",
+                  "3:4",
+                  "5:4",
+                  "4:5",
+                  "16:9",
+                  "9:16",
+                  "2:1",
+                  "1:2",
+                  "3:1",
+                  "1:3",
+                  "21:9",
+                  "9:21"
+                ],
+                "default": "1:1",
+                "allowCustom": true,
+                "presets": [
+                  {
+                    "tier": "1k",
+                    "ratio": "1:1",
+                    "width": 1024,
+                    "height": 1024,
+                    "size": "1024x1024"
+                  },
+                  {
+                    "tier": "1k",
+                    "ratio": "3:2",
+                    "width": 1536,
+                    "height": 1024,
+                    "size": "1536x1024"
+                  },
+                  {
+                    "tier": "1k",
+                    "ratio": "2:3",
+                    "width": 1024,
+                    "height": 1536,
+                    "size": "1024x1536"
+                  },
+                  {
+                    "tier": "1k",
+                    "ratio": "4:3",
+                    "width": 1024,
+                    "height": 768,
+                    "size": "1024x768"
+                  },
+                  {
+                    "tier": "1k",
+                    "ratio": "3:4",
+                    "width": 768,
+                    "height": 1024,
+                    "size": "768x1024"
+                  },
+                  {
+                    "tier": "1k",
+                    "ratio": "5:4",
+                    "width": 1280,
+                    "height": 1024,
+                    "size": "1280x1024"
+                  },
+                  {
+                    "tier": "1k",
+                    "ratio": "4:5",
+                    "width": 1024,
+                    "height": 1280,
+                    "size": "1024x1280"
+                  },
+                  {
+                    "tier": "1k",
+                    "ratio": "16:9",
+                    "width": 1536,
+                    "height": 864,
+                    "size": "1536x864"
+                  },
+                  {
+                    "tier": "1k",
+                    "ratio": "9:16",
+                    "width": 864,
+                    "height": 1536,
+                    "size": "864x1536"
+                  },
+                  {
+                    "tier": "1k",
+                    "ratio": "2:1",
+                    "width": 2048,
+                    "height": 1024,
+                    "size": "2048x1024"
+                  },
+                  {
+                    "tier": "1k",
+                    "ratio": "1:2",
+                    "width": 1024,
+                    "height": 2048,
+                    "size": "1024x2048"
+                  },
+                  {
+                    "tier": "1k",
+                    "ratio": "3:1",
+                    "width": 1536,
+                    "height": 512,
+                    "size": "1536x512"
+                  },
+                  {
+                    "tier": "1k",
+                    "ratio": "1:3",
+                    "width": 512,
+                    "height": 1536,
+                    "size": "512x1536"
+                  },
+                  {
+                    "tier": "1k",
+                    "ratio": "21:9",
+                    "width": 2016,
+                    "height": 864,
+                    "size": "2016x864"
+                  },
+                  {
+                    "tier": "1k",
+                    "ratio": "9:21",
+                    "width": 864,
+                    "height": 2016,
+                    "size": "864x2016"
+                  },
+                  {
+                    "tier": "2k",
+                    "ratio": "1:1",
+                    "width": 2048,
+                    "height": 2048,
+                    "size": "2048x2048"
+                  },
+                  {
+                    "tier": "2k",
+                    "ratio": "3:2",
+                    "width": 2048,
+                    "height": 1360,
+                    "size": "2048x1360"
+                  },
+                  {
+                    "tier": "2k",
+                    "ratio": "2:3",
+                    "width": 1360,
+                    "height": 2048,
+                    "size": "1360x2048"
+                  },
+                  {
+                    "tier": "2k",
+                    "ratio": "4:3",
+                    "width": 2048,
+                    "height": 1536,
+                    "size": "2048x1536"
+                  },
+                  {
+                    "tier": "2k",
+                    "ratio": "3:4",
+                    "width": 1536,
+                    "height": 2048,
+                    "size": "1536x2048"
+                  },
+                  {
+                    "tier": "2k",
+                    "ratio": "5:4",
+                    "width": 2560,
+                    "height": 2048,
+                    "size": "2560x2048"
+                  },
+                  {
+                    "tier": "2k",
+                    "ratio": "4:5",
+                    "width": 2048,
+                    "height": 2560,
+                    "size": "2048x2560"
+                  },
+                  {
+                    "tier": "2k",
+                    "ratio": "16:9",
+                    "width": 2048,
+                    "height": 1152,
+                    "size": "2048x1152"
+                  },
+                  {
+                    "tier": "2k",
+                    "ratio": "9:16",
+                    "width": 1152,
+                    "height": 2048,
+                    "size": "1152x2048"
+                  },
+                  {
+                    "tier": "2k",
+                    "ratio": "2:1",
+                    "width": 2688,
+                    "height": 1344,
+                    "size": "2688x1344"
+                  },
+                  {
+                    "tier": "2k",
+                    "ratio": "1:2",
+                    "width": 1344,
+                    "height": 2688,
+                    "size": "1344x2688"
+                  },
+                  {
+                    "tier": "2k",
+                    "ratio": "3:1",
+                    "width": 3072,
+                    "height": 1024,
+                    "size": "3072x1024"
+                  },
+                  {
+                    "tier": "2k",
+                    "ratio": "1:3",
+                    "width": 1024,
+                    "height": 3072,
+                    "size": "1024x3072"
+                  },
+                  {
+                    "tier": "2k",
+                    "ratio": "21:9",
+                    "width": 2688,
+                    "height": 1152,
+                    "size": "2688x1152"
+                  },
+                  {
+                    "tier": "2k",
+                    "ratio": "9:21",
+                    "width": 1152,
+                    "height": 2688,
+                    "size": "1152x2688"
+                  },
+                  {
+                    "tier": "4k",
+                    "ratio": "1:1",
+                    "width": 2880,
+                    "height": 2880,
+                    "size": "2880x2880"
+                  },
+                  {
+                    "tier": "4k",
+                    "ratio": "3:2",
+                    "width": 3520,
+                    "height": 2336,
+                    "size": "3520x2336"
+                  },
+                  {
+                    "tier": "4k",
+                    "ratio": "2:3",
+                    "width": 2336,
+                    "height": 3520,
+                    "size": "2336x3520"
+                  },
+                  {
+                    "tier": "4k",
+                    "ratio": "4:3",
+                    "width": 3312,
+                    "height": 2480,
+                    "size": "3312x2480"
+                  },
+                  {
+                    "tier": "4k",
+                    "ratio": "3:4",
+                    "width": 2480,
+                    "height": 3312,
+                    "size": "2480x3312"
+                  },
+                  {
+                    "tier": "4k",
+                    "ratio": "5:4",
+                    "width": 3216,
+                    "height": 2576,
+                    "size": "3216x2576"
+                  },
+                  {
+                    "tier": "4k",
+                    "ratio": "4:5",
+                    "width": 2576,
+                    "height": 3216,
+                    "size": "2576x3216"
+                  },
+                  {
+                    "tier": "4k",
+                    "ratio": "16:9",
+                    "width": 3840,
+                    "height": 2160,
+                    "size": "3840x2160"
+                  },
+                  {
+                    "tier": "4k",
+                    "ratio": "9:16",
+                    "width": 2160,
+                    "height": 3840,
+                    "size": "2160x3840"
+                  },
+                  {
+                    "tier": "4k",
+                    "ratio": "2:1",
+                    "width": 3840,
+                    "height": 1920,
+                    "size": "3840x1920"
+                  },
+                  {
+                    "tier": "4k",
+                    "ratio": "1:2",
+                    "width": 1920,
+                    "height": 3840,
+                    "size": "1920x3840"
+                  },
+                  {
+                    "tier": "4k",
+                    "ratio": "3:1",
+                    "width": 3840,
+                    "height": 1280,
+                    "size": "3840x1280"
+                  },
+                  {
+                    "tier": "4k",
+                    "ratio": "1:3",
+                    "width": 1280,
+                    "height": 3840,
+                    "size": "1280x3840"
+                  },
+                  {
+                    "tier": "4k",
+                    "ratio": "21:9",
+                    "width": 3840,
+                    "height": 1648,
+                    "size": "3840x1648"
+                  },
+                  {
+                    "tier": "4k",
+                    "ratio": "9:21",
+                    "width": 1648,
+                    "height": 3840,
+                    "size": "1648x3840"
+                  }
+                ],
+                "defaultTier": ""
+              },
+              "resolution": {
+                "supported": true,
+                "values": [
+                  "1k",
+                  "2k",
+                  "4k"
+                ],
+                "default": "2k"
+              },
+              "maxOutputs": 4,
+              "quality": {
+                "supported": true,
+                "values": [
+                  "low",
+                  "medium",
+                  "high",
+                  "xhigh",
+                  "max",
+                  "auto"
+                ],
+                "default": "auto"
+              },
+              "transparentBackground": {
+                "supported": true,
+                "default": false
+              },
+              "outputFormat": {
+                "supported": true,
+                "default": "png"
+              }
+            }
+          },
+          {
+            "id": "gpt-image-2",
+            "label": "GPT-Image 2（1K/2K/4K · 15 种比例 · 精确像素 · 最多 15 张参考图 · 单次 1 张）",
+            "matches": [
+              "gpt-image-2"
+            ],
+            "image": {
+              "references": {
+                "promptMaxChars": 16000,
+                "maxImages": 15,
+                "maxImageBytes": 20971520,
+                "maskSupported": false
+              },
+              "size": {
+                "parameter": "aspect_ratio",
+                "values": [
+                  "auto",
+                  "1:1",
+                  "3:2",
+                  "2:3",
+                  "4:3",
+                  "3:4",
+                  "5:4",
+                  "4:5",
+                  "16:9",
+                  "9:16",
+                  "2:1",
+                  "1:2",
+                  "3:1",
+                  "1:3",
+                  "21:9",
+                  "9:21"
+                ],
+                "default": "1:1",
+                "allowCustom": true,
+                "presets": [
+                  {
+                    "tier": "1k",
+                    "ratio": "1:1",
+                    "width": 1024,
+                    "height": 1024,
+                    "size": "1024x1024"
+                  },
+                  {
+                    "tier": "1k",
+                    "ratio": "3:2",
+                    "width": 1536,
+                    "height": 1024,
+                    "size": "1536x1024"
+                  },
+                  {
+                    "tier": "1k",
+                    "ratio": "2:3",
+                    "width": 1024,
+                    "height": 1536,
+                    "size": "1024x1536"
+                  },
+                  {
+                    "tier": "1k",
+                    "ratio": "4:3",
+                    "width": 1024,
+                    "height": 768,
+                    "size": "1024x768"
+                  },
+                  {
+                    "tier": "1k",
+                    "ratio": "3:4",
+                    "width": 768,
+                    "height": 1024,
+                    "size": "768x1024"
+                  },
+                  {
+                    "tier": "1k",
+                    "ratio": "5:4",
+                    "width": 1280,
+                    "height": 1024,
+                    "size": "1280x1024"
+                  },
+                  {
+                    "tier": "1k",
+                    "ratio": "4:5",
+                    "width": 1024,
+                    "height": 1280,
+                    "size": "1024x1280"
+                  },
+                  {
+                    "tier": "1k",
+                    "ratio": "16:9",
+                    "width": 1536,
+                    "height": 864,
+                    "size": "1536x864"
+                  },
+                  {
+                    "tier": "1k",
+                    "ratio": "9:16",
+                    "width": 864,
+                    "height": 1536,
+                    "size": "864x1536"
+                  },
+                  {
+                    "tier": "1k",
+                    "ratio": "2:1",
+                    "width": 2048,
+                    "height": 1024,
+                    "size": "2048x1024"
+                  },
+                  {
+                    "tier": "1k",
+                    "ratio": "1:2",
+                    "width": 1024,
+                    "height": 2048,
+                    "size": "1024x2048"
+                  },
+                  {
+                    "tier": "1k",
+                    "ratio": "3:1",
+                    "width": 1536,
+                    "height": 512,
+                    "size": "1536x512"
+                  },
+                  {
+                    "tier": "1k",
+                    "ratio": "1:3",
+                    "width": 512,
+                    "height": 1536,
+                    "size": "512x1536"
+                  },
+                  {
+                    "tier": "1k",
+                    "ratio": "21:9",
+                    "width": 2016,
+                    "height": 864,
+                    "size": "2016x864"
+                  },
+                  {
+                    "tier": "1k",
+                    "ratio": "9:21",
+                    "width": 864,
+                    "height": 2016,
+                    "size": "864x2016"
+                  },
+                  {
+                    "tier": "2k",
+                    "ratio": "1:1",
+                    "width": 2048,
+                    "height": 2048,
+                    "size": "2048x2048"
+                  },
+                  {
+                    "tier": "2k",
+                    "ratio": "3:2",
+                    "width": 2048,
+                    "height": 1360,
+                    "size": "2048x1360"
+                  },
+                  {
+                    "tier": "2k",
+                    "ratio": "2:3",
+                    "width": 1360,
+                    "height": 2048,
+                    "size": "1360x2048"
+                  },
+                  {
+                    "tier": "2k",
+                    "ratio": "4:3",
+                    "width": 2048,
+                    "height": 1536,
+                    "size": "2048x1536"
+                  },
+                  {
+                    "tier": "2k",
+                    "ratio": "3:4",
+                    "width": 1536,
+                    "height": 2048,
+                    "size": "1536x2048"
+                  },
+                  {
+                    "tier": "2k",
+                    "ratio": "5:4",
+                    "width": 2560,
+                    "height": 2048,
+                    "size": "2560x2048"
+                  },
+                  {
+                    "tier": "2k",
+                    "ratio": "4:5",
+                    "width": 2048,
+                    "height": 2560,
+                    "size": "2048x2560"
+                  },
+                  {
+                    "tier": "2k",
+                    "ratio": "16:9",
+                    "width": 2048,
+                    "height": 1152,
+                    "size": "2048x1152"
+                  },
+                  {
+                    "tier": "2k",
+                    "ratio": "9:16",
+                    "width": 1152,
+                    "height": 2048,
+                    "size": "1152x2048"
+                  },
+                  {
+                    "tier": "2k",
+                    "ratio": "2:1",
+                    "width": 2688,
+                    "height": 1344,
+                    "size": "2688x1344"
+                  },
+                  {
+                    "tier": "2k",
+                    "ratio": "1:2",
+                    "width": 1344,
+                    "height": 2688,
+                    "size": "1344x2688"
+                  },
+                  {
+                    "tier": "2k",
+                    "ratio": "3:1",
+                    "width": 3072,
+                    "height": 1024,
+                    "size": "3072x1024"
+                  },
+                  {
+                    "tier": "2k",
+                    "ratio": "1:3",
+                    "width": 1024,
+                    "height": 3072,
+                    "size": "1024x3072"
+                  },
+                  {
+                    "tier": "2k",
+                    "ratio": "21:9",
+                    "width": 2688,
+                    "height": 1152,
+                    "size": "2688x1152"
+                  },
+                  {
+                    "tier": "2k",
+                    "ratio": "9:21",
+                    "width": 1152,
+                    "height": 2688,
+                    "size": "1152x2688"
+                  },
+                  {
+                    "tier": "4k",
+                    "ratio": "1:1",
+                    "width": 2880,
+                    "height": 2880,
+                    "size": "2880x2880"
+                  },
+                  {
+                    "tier": "4k",
+                    "ratio": "3:2",
+                    "width": 3520,
+                    "height": 2336,
+                    "size": "3520x2336"
+                  },
+                  {
+                    "tier": "4k",
+                    "ratio": "2:3",
+                    "width": 2336,
+                    "height": 3520,
+                    "size": "2336x3520"
+                  },
+                  {
+                    "tier": "4k",
+                    "ratio": "4:3",
+                    "width": 3312,
+                    "height": 2480,
+                    "size": "3312x2480"
+                  },
+                  {
+                    "tier": "4k",
+                    "ratio": "3:4",
+                    "width": 2480,
+                    "height": 3312,
+                    "size": "2480x3312"
+                  },
+                  {
+                    "tier": "4k",
+                    "ratio": "5:4",
+                    "width": 3216,
+                    "height": 2576,
+                    "size": "3216x2576"
+                  },
+                  {
+                    "tier": "4k",
+                    "ratio": "4:5",
+                    "width": 2576,
+                    "height": 3216,
+                    "size": "2576x3216"
+                  },
+                  {
+                    "tier": "4k",
+                    "ratio": "16:9",
+                    "width": 3840,
+                    "height": 2160,
+                    "size": "3840x2160"
+                  },
+                  {
+                    "tier": "4k",
+                    "ratio": "9:16",
+                    "width": 2160,
+                    "height": 3840,
+                    "size": "2160x3840"
+                  },
+                  {
+                    "tier": "4k",
+                    "ratio": "2:1",
+                    "width": 3840,
+                    "height": 1920,
+                    "size": "3840x1920"
+                  },
+                  {
+                    "tier": "4k",
+                    "ratio": "1:2",
+                    "width": 1920,
+                    "height": 3840,
+                    "size": "1920x3840"
+                  },
+                  {
+                    "tier": "4k",
+                    "ratio": "3:1",
+                    "width": 3840,
+                    "height": 1280,
+                    "size": "3840x1280"
+                  },
+                  {
+                    "tier": "4k",
+                    "ratio": "1:3",
+                    "width": 1280,
+                    "height": 3840,
+                    "size": "1280x3840"
+                  },
+                  {
+                    "tier": "4k",
+                    "ratio": "21:9",
+                    "width": 3840,
+                    "height": 1648,
+                    "size": "3840x1648"
+                  },
+                  {
+                    "tier": "4k",
+                    "ratio": "9:21",
+                    "width": 1648,
+                    "height": 3840,
+                    "size": "1648x3840"
+                  }
+                ],
+                "defaultTier": ""
+              },
+              "resolution": {
+                "supported": true,
+                "values": [
+                  "1k",
+                  "2k",
+                  "4k"
+                ],
+                "default": "2k"
+              },
+              "maxOutputs": 1,
+              "quality": {
+                "supported": false,
+                "values": [],
+                "default": ""
+              },
+              "transparentBackground": {
+                "supported": false,
+                "default": false
+              },
+              "outputFormat": {
+                "supported": false,
+                "default": ""
+              }
             }
           },
           {
@@ -1498,7 +2192,20 @@
                 ],
                 "default": "1k"
               },
-              "maxOutputs": 1
+              "maxOutputs": 1,
+              "quality": {
+                "supported": false,
+                "values": [],
+                "default": ""
+              },
+              "transparentBackground": {
+                "supported": false,
+                "default": false
+              },
+              "outputFormat": {
+                "supported": false,
+                "default": ""
+              }
             }
           },
           {
@@ -1844,7 +2551,20 @@
                 ],
                 "default": "2k"
               },
-              "maxOutputs": 1
+              "maxOutputs": 1,
+              "quality": {
+                "supported": false,
+                "values": [],
+                "default": ""
+              },
+              "transparentBackground": {
+                "supported": false,
+                "default": false
+              },
+              "outputFormat": {
+                "supported": false,
+                "default": ""
+              }
             }
           },
           {
@@ -2056,7 +2776,20 @@
                 ],
                 "default": "2k"
               },
-              "maxOutputs": 1
+              "maxOutputs": 1,
+              "quality": {
+                "supported": false,
+                "values": [],
+                "default": ""
+              },
+              "transparentBackground": {
+                "supported": false,
+                "default": false
+              },
+              "outputFormat": {
+                "supported": false,
+                "default": ""
+              }
             }
           },
           {
@@ -2269,7 +3002,20 @@
                 ],
                 "default": "2k"
               },
-              "maxOutputs": 9
+              "maxOutputs": 9,
+              "quality": {
+                "supported": false,
+                "values": [],
+                "default": ""
+              },
+              "transparentBackground": {
+                "supported": false,
+                "default": false
+              },
+              "outputFormat": {
+                "supported": false,
+                "default": ""
+              }
             }
           },
           {
@@ -2481,7 +3227,20 @@
                 ],
                 "default": "2k"
               },
-              "maxOutputs": 10
+              "maxOutputs": 10,
+              "quality": {
+                "supported": false,
+                "values": [],
+                "default": ""
+              },
+              "transparentBackground": {
+                "supported": false,
+                "default": false
+              },
+              "outputFormat": {
+                "supported": false,
+                "default": ""
+              }
             }
           },
           {
@@ -2696,7 +3455,20 @@
                 ],
                 "default": "2k"
               },
-              "maxOutputs": 6
+              "maxOutputs": 6,
+              "quality": {
+                "supported": false,
+                "values": [],
+                "default": ""
+              },
+              "transparentBackground": {
+                "supported": false,
+                "default": false
+              },
+              "outputFormat": {
+                "supported": false,
+                "default": ""
+              }
             }
           }
         ],
@@ -2736,6 +3508,31 @@
               "$omitEmpty": {
                 "$lower": {
                   "$ref": "request.resolution"
+                }
+              }
+            },
+            "quality": {
+              "$omitEmpty": {
+                "$lower": {
+                  "$ref": "request.quality"
+                }
+              }
+            },
+            "output_format": {
+              "$omitEmpty": {
+                "$lower": {
+                  "$ref": "request.outputFormat"
+                }
+              }
+            },
+            "background": {
+              "$omitEmpty": {
+                "$if": {
+                  "condition": {
+                    "$ref": "request.transparentBackground"
+                  },
+                  "then": "transparent",
+                  "else": null
                 }
               }
             },
